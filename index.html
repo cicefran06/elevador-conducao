@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elevador da Condução com João Pedro</title>
+<style>
+:root{--bg:#f4f6fb;--fg:#1c2433;--card:#fff;--ac:#d62828;--mu:#5b6478;--bd:#d5dbe8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--fg:#eef1f8;--card:#1a2233;--mu:#a3adc2;--bd:#2c3750;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151f;--fg:#eef1f8;--card:#1a2233;--mu:#a3adc2;--bd:#2c3750;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.scr{display:none;max-width:560px;margin:0 auto;padding:14px}.scr.on{display:block}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:.6em 0 .3em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.b{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16px;background:var(--ac);color:#fff;cursor:pointer;touch-action:manipulation}
+.b.s{background:var(--card);color:var(--fg);border:2px solid var(--bd)}.b.s.on{border-color:var(--ac)}
+.b.w{display:block;width:100%;margin:6px 0;text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>.b{flex:1}
+.av{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.av .b{font-size:2rem;padding:8px;text-align:center}
+input{font:inherit;width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--fg)}
+.jp{display:flex;gap:10px;align-items:flex-start}.jp .f{flex:none}.jp .f svg{width:76px;height:76px;display:block}.bub{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.mu{color:var(--mu);font-size:.9rem}
+#hud{display:flex;justify-content:space-between;font-weight:700;padding:4px 2px}
+canvas{display:block;margin:0 auto;border-radius:12px;width:min(100%,calc(58vh*360/440));touch-action:none;background:#1b2a41}
+#ctl{display:flex;gap:8px;margin-top:8px;justify-content:center}#ctl .b{flex:1;max-width:150px;font-size:1.4rem;user-select:none}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;align-items:center;justify-content:center;padding:14px}
+#modal.on{display:flex}#mb{background:var(--card);border-radius:16px;padding:16px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.rk{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-radius:8px;font-size:.88rem}.rk.me{background:var(--bd);font-weight:700}#lv{max-height:7em;overflow:auto}
+</style></head><body>
+
+<section class="scr on" id="s-menu">
+<h1>⚡ Elevador da Condução</h1>
+<p class="mu">Jogo de ciências: condutividade térmica e elétrica (BNCC EF05CI01 e EF07CI03), do 4º ao 7º ano. O 6º ano faz a ponte entre as duas habilidades. Funciona offline: salve esta página no aparelho.</p>
+<div class="card"><h2>Seu nome</h2><input id="nm" maxlength="14" placeholder="Digite seu nome"><h2>Sala (opcional)</h2><input id="sa" maxlength="6" placeholder="Código da sala, ex.: TURMA1" style="text-transform:uppercase"><p class="mu" id="st"></p>
+<h2>Escolha seu avatar</h2><div class="av" id="avs"></div></div>
+<button class="b" style="width:100%" onclick="go('s-jp');sl(0)">Conhecer o João Pedro ▶</button>
+</section>
+
+<section class="scr" id="s-jp">
+<div class="jp"><div class="f"><svg viewBox="0 0 100 100" role="img" aria-label="João Pedro, de óculos azuis redondos"><circle cx="50" cy="50" r="50" fill="#d6e9ff"/><path d="M10 100 Q13 74 50 72 Q87 74 90 100Z" fill="#3a302a"/><rect x="42" y="60" width="16" height="16" rx="6" fill="#d9a07c"/><circle cx="24" cy="50" r="5" fill="#e0a98a"/><circle cx="76" cy="50" r="5" fill="#e0a98a"/><ellipse cx="50" cy="48" rx="26" ry="28" fill="#e8b697"/><path d="M23 47 Q16 16 50 14 Q84 16 77 47 Q75 33 64 30 Q56 36 46 31 Q38 36 33 31 Q25 34 23 47Z" fill="#35200f"/><path d="M32 39 Q39 35 46 38 M54 38 Q61 35 68 39" stroke="#2b1a10" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="39" cy="47" r="2.7" fill="#2b1a10"/><circle cx="61" cy="47" r="2.7" fill="#2b1a10"/><circle cx="40" cy="46" r=".9" fill="#fff"/><circle cx="62" cy="46" r=".9" fill="#fff"/><g fill="#bfe0ff" fill-opacity=".28" stroke="#1f6fe0" stroke-width="2.8"><circle cx="39" cy="47" r="9.5"/><circle cx="61" cy="47" r="9.5"/></g><path d="M48.5 46 Q50 44 51.5 46 M29.5 46 L25 45 M70.5 46 L75 45" stroke="#1f6fe0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M50 52 Q48 57 51 58" stroke="#b9805f" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M43 64 Q50 69 57 64" stroke="#8a4b3a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="33" cy="58" r="3.5" fill="#f2a58e" fill-opacity=".35"/><circle cx="67" cy="58" r="3.5" fill="#f2a58e" fill-opacity=".35"/></svg></div><div class="bub"><b id="jt"></b><div id="jx"></div></div></div>
+<p class="mu" id="jn" style="text-align:center"></p>
+<div class="row"><button class="b s" onclick="sl(-1,1)">◀ Voltar</button><button class="b" onclick="sl(1,1)">Próximo ▶</button></div>
+</section>
+
+<section class="scr" id="s-sel">
+<h1>Hora de jogar!</h1>
+<div class="card"><h2>Ano</h2><div class="row" id="gs"></div><h2>Nível</h2><div class="row" id="ls"></div></div>
+<div class="row"><button class="b s" onclick="go('s-jp');sl(0)">Rever explicações</button><button class="b" onclick="start()">Jogar ▶</button></div>
+</section>
+
+<section class="scr" id="s-game">
+<div id="hud"><span id="h1"></span><span id="h2"></span><span id="h3"></span></div>
+<canvas id="cv" width="360" height="440"></canvas>
+<div id="ctl"><button class="b" id="bl">◀</button><button class="b" id="ba">🚪 Abrir</button><button class="b" id="br">▶</button></div>
+<p class="mu" style="text-align:center">Teclado: ← → andam, Espaço abre a porta. Entre no elevador para subir ou descer.</p>
+<div id="lvw" class="card" style="display:none"><b id="lh"></b><div id="lv"></div></div>
+</section>
+
+<section class="scr" id="s-end">
+<div class="card" style="text-align:center"><div style="font-size:3rem" id="ee"></div><h1 id="et"></h1><p id="ep"></p>
+<p class="mu">Código para comparar com colegas em outros aparelhos:</p><input id="ec" readonly onclick="this.select()"><p class="mu" id="eb"></p><h2 id="lt"></h2><div id="lb"></div></div>
+<div class="row"><button class="b" onclick="go('s-sel')">Jogar de novo</button><button class="b s" onclick="go('s-menu')">Início</button></div>
+</section>
+
+<div id="modal"><div id="mb"></div></div>
+
+<script>
+/* ===== CONFIGURAÇÃO DO APPWRITE (preencha com os dados do seu projeto) ===== */
+const AW={endpoint:"https://nyc.cloud.appwrite.io/v1",project:"6b08358400394ef64ff3",db:"6b0835e4000fc5e59e71",col:"6b0838c80000bf3aadee",api:"tablesdb"}; /* api: "tablesdb" (console com Tables/Rows) ou "collections" (versão antiga) */
+/* =========================================================================== */
+const $=id=>document.getElementById(id),W=360,H=440,FY=f=>H-30-f*100;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const AV=["👦🏻","👦🏽","👦🏿","👧🏻","👧🏽","👧🏿","🧑🏻‍🦱","👩🏾‍🦱"];
+let av=0,grade="4",lvl="f",ph=1,score=0,lives=3,doors=[],decor=[],cabs=[],p={},sp=1.5,run=0;
+const K={l:0,r:0};
+
+/* Banco de perguntas: [enunciado, [alternativas], índice correto, grau de dificuldade 1-4]. Cada fase usa um par: (1,2), (2,3), (3,4) */
+const Q={
+"4":{f:[
+["O que acontece com uma colher de metal deixada numa panela quente?",["Ela esquenta","Ela fica gelada","Nada acontece"],0,1],
+["Qual destes materiais é isolante, ou seja, não deixa o calor passar fácil?",["Madeira","Ferro","Cobre"],0,2],
+["Por que seguramos a panela quente com uma luva?",["A luva isola e protege a nossa mão","A luva esquenta a panela","A luva é feita de metal"],0,2],
+["Qual material deixa a eletricidade passar (é condutor)?",["Metal","Borracha","Plástico"],0,3],
+["A capa de plástico do fio e do plugue serve para:",["Proteger a gente do choque elétrico","Deixar a eletricidade passar","Só enfeitar"],0,3],
+["Qual cabo é mais seguro para segurar uma panela que está no fogo?",["De madeira ou plástico","De metal","Tanto faz"],0,4]],
+i:[
+["Qual destes materiais é condutor de calor?",["Alumínio","Isopor","Lã"],0,1],
+["Por que usamos agasalho de lã quando está frio?",["A lã é isolante e ajuda a manter o calor do corpo","A lã produz calor sozinha","A lã leva o calor do corpo para fora"],0,2],
+["Por que a panela de metal é boa para cozinhar?",["O metal conduz bem o calor do fogo para a comida","O metal é isolante","O metal é sempre frio"],0,2],
+["Qual destes é feito de material isolante elétrico?",["A capa de plástico do fio","Um clipe de metal","Uma colher de ferro"],0,3],
+["Por que não devemos mexer em tomadas com as mãos molhadas?",["A água conduz eletricidade e pode causar choque","A água esfria a tomada","A água enferruja a tomada"],0,3],
+["A colher de metal esquenta rápido na sopa quente e a de plástico demora. Isso mostra que o metal:",["Conduz o calor melhor que o plástico","Isola melhor que o plástico","Não troca calor"],0,4]]},
+"5":{f:[
+["Qual destes materiais é bom condutor de eletricidade?",["Metal (cobre)","Borracha","Madeira seca"],0,1],
+["Por que o cabo da panela costuma ser de plástico ou madeira?",["São isolantes térmicos e não esquentam rápido","São mais pesados","Conduzem muito calor"],0,2],
+["A parte de dentro de um fio elétrico é de metal porque o metal:",["Conduz a corrente elétrica","Isola a corrente","É colorido"],0,2],
+["A capa de plástico que cobre o fio serve para:",["Isolar a eletricidade e evitar choques","Conduzir mais corrente","Esquentar o fio"],0,3],
+["Qual objeto é feito de material isolante térmico?",["Luva de forno de tecido grosso","Colher de alumínio","Panela de ferro"],0,3],
+["Uma colher de metal e outra de madeira ficam na sopa quente. Qual cabo esquenta mais rápido?",["O da colher de metal","O da colher de madeira","Os dois igualmente"],0,4]],
+i:[
+["Condutibilidade térmica é a capacidade de um material de:",["Deixar o calor passar","Atrair ímãs","Se dissolver na água"],0,1],
+["Qual par tem só condutores elétricos?",["Cobre e alumínio","Borracha e vidro","Madeira e plástico"],0,2],
+["Por que eletricistas usam luvas de borracha?",["A borracha é isolante elétrico","A borracha conduz melhor a corrente","Para esquentar as mãos"],0,2],
+["A água da torneira e o corpo humano conduzem eletricidade. Por isso:",["Não devemos mexer em tomadas com as mãos molhadas","Podemos mexer em fios molhados","A água é isolante perfeito"],0,3],
+["Na mesma sala, a maçaneta de metal parece mais fria que a de madeira porque o metal:",["Conduz o calor da mão mais rápido","Está realmente mais frio","Produz frio"],0,3],
+["Num circuito com pilha, lâmpada e fios, se o material testado for condutor:",["A lâmpada acende","A lâmpada fica sempre apagada","A pilha vira ímã"],0,4]]},
+"6":{f:[
+["Calor é:",["Energia que passa do corpo mais quente para o mais frio","Um objeto quente","O mesmo que temperatura"],0,1],
+["Condutores térmicos são materiais que:",["Deixam o calor passar com facilidade","Impedem o calor de passar","Produzem calor"],0,2],
+["Qual é um bom isolante elétrico?",["Borracha","Cobre","Alumínio"],0,2],
+["O piso de cerâmica parece mais frio que o tapete porque a cerâmica:",["Conduz o calor do pé mais rápido","Está a uma temperatura menor","Produz frio"],0,3],
+["O calor do Sol chega à Terra por:",["Radiação","Condução","Convecção pelo vácuo"],0,3],
+["Os fios elétricos têm metal por dentro e plástico por fora porque:",["O metal conduz a corrente e o plástico isola","O plástico conduz e o metal isola","Os dois conduzem igualmente"],0,4]],
+i:[
+["Temperatura é uma medida de:",["Quão quente ou frio está um corpo","Quanto calor o corpo guarda para sempre","Peso do corpo"],0,1],
+["O que é equilíbrio térmico?",["Quando corpos em contato chegam à mesma temperatura e param de trocar calor","Quando um corpo tem calor demais","Quando o calor desaparece"],0,2],
+["Qual par é só de isolantes térmicos?",["Isopor e cortiça","Cobre e ferro","Alumínio e prata"],0,2],
+["Na garrafa térmica, o vácuo entre as paredes ajuda a reduzir:",["A condução e a convecção","A temperatura da sala","O tamanho da garrafa"],0,3],
+["Num circuito com pilha e lâmpada, qual material faz a lâmpada acender?",["Clipe de metal","Borracha","Plástico"],0,3],
+["O vento faz um dia fresco parecer mais frio. Isso é um exemplo de:",["Sensação térmica","Queda real da temperatura do ar","Calor produzido pelo vento"],0,4]]},
+"7":{f:[
+["Qual destes é um condutor térmico?",["Alumínio","Isopor","Lã"],0,1],
+["Um isolante térmico:",["Dificulta a passagem do calor","Facilita a passagem do calor","Produz calor"],0,2],
+["Por que a caixa de isopor mantém o gelo por mais tempo?",["O isopor é isolante e reduz a entrada de calor","O isopor produz frio","O isopor conduz calor"],0,2],
+["Por que a panela é de metal e o cabo é de plástico?",["O metal conduz calor para cozinhar e o plástico protege a mão","O plástico conduz calor","O metal é isolante"],0,3],
+["A condução de calor ocorre principalmente:",["Nos sólidos, por contato entre as partículas","Só no vácuo","Só no ar"],0,3],
+["Na garrafa térmica, há vácuo entre as paredes porque o vácuo:",["Não conduz calor por condução nem por convecção","Conduz muito calor","Produz frio"],0,4]],
+i:[
+["No coletor solar, a placa escura é usada porque:",["Absorve bem a radiação do Sol","Reflete toda a luz","Isola do calor"],0,1],
+["Em qual situação o calor se propaga por convecção?",["Água esquentando na panela (a quente sobe)","Colher de metal aquecendo","Calor do Sol atravessando o espaço"],0,2],
+["A parede espelhada da garrafa térmica serve para:",["Refletir a radiação térmica","Absorver calor","Conduzir calor"],0,2],
+["Telhados claros são usados em lugares quentes porque cores claras:",["Refletem mais radiação","Absorvem mais radiação","Conduzem mais calor"],0,3],
+["O ar preso nas fibras de um cobertor funciona como:",["Isolante térmico","Condutor térmico","Fonte de calor"],0,3],
+["A água aquecida no coletor solar sobe até o reservatório. Esse movimento é causado por:",["Convecção: a água quente é menos densa","Condução pelos canos","Magnetismo"],0,4]]}};
+
+/* Explicações do João Pedro */
+const S=[
+["Olá! Eu sou o João Pedro 👋","Hoje vamos investigar uma propriedade dos materiais: a <b>condutividade</b>, de calor e de eletricidade. As respostas das portas vermelhas estão nestas dicas!"],
+["🧪 Propriedades dos materiais","Cada material tem propriedades físicas, como <b>densidade</b>, <b>magnetismo</b>, <b>solubilidade</b> e <b>condutibilidade térmica e elétrica</b>. Elas ajudam a escolher o material certo para cada objeto."],
+["🔥 Condutores térmicos","Deixam o <b>calor passar com facilidade</b>: os metais (alumínio, cobre, ferro). Por isso a panela de metal esquenta rápido e a colher de metal na sopa quente esquenta o cabo. A maçaneta de metal parece mais fria que a de madeira porque conduz o calor da nossa mão mais depressa."],
+["🧤 Isolantes térmicos","<b>Dificultam a passagem do calor</b>: madeira, plástico, isopor, borracha, lã, cortiça e o <b>ar</b> preso nos materiais. Estão no cabo da panela, na luva de forno, na caixa de isopor e no agasalho."],
+["⚡ Condutores e isolantes elétricos","<b>Condutores</b> deixam a corrente elétrica passar: metais (cobre dos fios) e grafite.<br><b>Isolantes</b> não deixam: borracha, plástico, vidro, cerâmica e madeira seca.<br>Cuidado: a água da torneira e o corpo humano conduzem eletricidade. Nunca mexa em tomadas ou fios, principalmente molhado!"],
+["🔌 Fio elétrico e circuito","O fio tem <b>metal por dentro</b> (conduz a corrente) e <b>plástico por fora</b> (isola e evita choques). Num circuito com pilha, lâmpada e fios, se o material testado for condutor, a lâmpada acende."],
+["➡️ Como o calor se propaga","<b>Condução</b>: nos sólidos, por contato entre as partículas (colher na panela).<br><b>Convecção</b>: nos líquidos e gases; o quente sobe e o frio desce.<br><b>Radiação</b>: por ondas, até no vácuo (o calor do Sol). Cores escuras absorvem mais radiação; claras refletem mais."],
+["🧴 Garrafa térmica e coletor solar","<b>Garrafa térmica</b>: parede dupla com vácuo (corta condução e convecção), espelhada (reflete radiação) e tampa vedada.<br><b>Coletor solar</b>: placa escura absorve a radiação do Sol; a água esquenta e sobe por convecção até o reservatório."],
+["🎮 Como jogar","Ande pelos andares e use os elevadores. Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. Abra as 2 portas de cada fase para avançar. São 3 fases, cada uma com perguntas mais difíceis!"]];
+let si=0;
+function sl(d,mv){si=mv?si+d:0;if(si<0)si=0;if(si>=S.length){go("s-sel");return}$("jt").innerHTML=S[si][0];$("jx").innerHTML=S[si][1];$("jn").textContent=(si+1)+" de "+S.length}
+function go(id){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id==id));run=id=="s-game";if(id=="s-menu")stopW()}
+
+/* Menus */
+AV.forEach((a,i)=>{const b=document.createElement("button");b.className="b s"+(i?"":" on");b.textContent=a;b.onclick=()=>{av=i;[...$("avs").children].forEach((x,j)=>x.classList.toggle("on",j==i))};$("avs").appendChild(b)});
+function opts(id,list,cb){list.forEach((o,i)=>{const b=document.createElement("button");b.className="b s"+(i?"":" on");b.textContent=o[1];b.onclick=()=>{cb(o[0]);[...$(id).children].forEach((x,j)=>x.classList.toggle("on",j==i))};$(id).appendChild(b)})}
+opts("gs",[["4","4º ano"],["5","5º ano"],["6","6º ano (ponte)"],["7","7º ano"]],v=>grade=v);
+opts("ls",[["f","Fácil"],["i","Intermediário"]],v=>lvl=v);
+
+/* Jogo */
+const val=d=>Q[grade][lvl][d.q][3]*(lvl=="f"?10:20);
+function start(){ph=1;score=0;lives=3;go("s-game");phase();onStart()}
+function phase(){
+ const n=2;let sl=[];for(let f=0;f<4;f++)[40,180,320].forEach(x=>sl.push({f,x}));sl=shuf(sl);
+ 
+ doors=sl.slice(0,n).map((s,i)=>({f:s.f,x:s.x,q:(ph-1)*2+i,open:0}));decor=sl.slice(n,n+4);
+ sp=1+ph*.5;cabs=[{x:90,y:FY(0),t:1,d:1,w:30,f:0},{x:270,y:FY(3),t:2,d:-1,w:70,f:3}];
+ p={x:180,fl:0,c:-1,y:FY(0)};hud()}
+function hud(){$("h1").textContent="Fase "+ph+"/3";$("h2").textContent="⭐ "+score;$("h3").textContent="❤".repeat(Math.max(lives,0))+" 🚪"+doors.filter(d=>!d.open).length}
+function modal(h){$("mb").innerHTML=h;$("modal").classList.add("on")}
+function close(){$("modal").classList.remove("on")}
+function act(){
+ if(!run||$("modal").classList.contains("on")||p.c>=0)return;
+ const d=doors.find(d=>!d.open&&d.f==p.fl&&Math.abs(d.x-p.x)<26);if(d)ask(d)}
+function ask(d){
+ const q=Q[grade][lvl][d.q],ix=shuf(q[1].map((_,i)=>i));
+ modal(`<div class="mu">Porta vermelha · vale ${val(d)} pontos</div><h2>${q[0]}</h2>`+ix.map(i=>`<button class="b s w" data-i="${i}">${q[1][i]}</button>`).join(""));
+ $("mb").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const ok=+b.dataset.i==q[2];
+  if(ok){score+=val(d);d.open=1}else{lives--;d.q=(d.q+3)%6}
+  modal(`<h2>${ok?"✅ Acertou! Porta aberta!":"❌ Não foi dessa vez"}</h2><p>${ok?"+"+val(d)+" pontos":"Resposta certa: <b>"+q[1][q[2]]+"</b>. Você perdeu 1 ❤. A porta trocou de pergunta."}</p><button class="b" id="nx">Continuar</button>`);
+  $("nx").onclick=after;hud();push(0)})}
+function after(){
+ close();
+ if(lives<=0)return fim(0);
+ if(doors.every(d=>d.open)){
+  if(ph==3)return fim(1);
+  modal(`<h2>🎉 Fase ${ph} concluída!</h2><p>Agora com perguntas mais difíceis e elevadores mais rápidos.</p><button class="b" id="nx">Fase ${ph+1} ▶</button>`);
+  $("nx").onclick=()=>{ph++;close();phase();push(0)}}}
+function fim(w){
+ run=0;const bonus=w?lives*20:0;score+=bonus;let best=score;
+ try{best=Math.max(score,+localStorage.getItem("et_best")||0);localStorage.setItem("et_best",best)}catch(e){}
+ $("ee").textContent=w?"🏆":"😅";$("et").textContent=w?"Você venceu!":"Fim de jogo";
+ $("ep").textContent=(w?"Bônus de vidas: "+bonus+". ":"")+"Pontuação final: "+score;
+ $("ec").value=(($("nm").value||"Jogador")+" · "+AV[av]+" · "+grade+"º ano · "+(lvl=="f"?"Fácil":"Intermediário")+" · "+score+" pts");
+ $("eb").textContent="Melhor pontuação neste aparelho: "+best;go("s-end");$("lt").textContent=sala?"Placar da sala "+sala:"";paint();push(1).then(load)}
+
+function upd(){
+ if($("modal").classList.contains("on"))return;
+ cabs.forEach(c=>{if(c.w>0){c.w--;return}const ty=FY(c.t),dd=ty-c.y;
+  if(Math.abs(dd)<=sp){c.y=ty;c.f=c.t;c.w=70;c.t+=c.d;if(c.t>3||c.t<0){c.d=-c.d;c.t+=2*c.d}}else{c.y+=Math.sign(dd)*sp;c.f=-1}});
+ const dx=(K.r-K.l)*2.3;
+ if(p.c>=0){const c=cabs[p.c];p.y=c.y;p.x+=dx;
+  if(Math.abs(p.x-c.x)>20){if(c.f>=0){p.fl=c.f;p.c=-1;p.y=FY(p.fl)}else p.x=c.x+Math.sign(p.x-c.x)*20}}
+ else{let nx=Math.max(16,Math.min(W-16,p.x+dx));
+  cabs.forEach(c=>{if(c.f!==p.fl&&Math.abs(nx-c.x)<22&&Math.abs(nx-c.x)<Math.abs(p.x-c.x))nx=p.x});
+  p.x=nx;p.y=FY(p.fl);cabs.forEach((c,i)=>{if(c.f===p.fl&&Math.abs(p.x-c.x)<12)p.c=i})}}
+
+const cx=$("cv").getContext("2d");
+function door(x,f,col,txt){cx.fillStyle=col;cx.fillRect(x-13,FY(f)-44,26,44);cx.fillStyle="#fff";cx.font="bold 11px system-ui";cx.textAlign="center";if(txt)cx.fillText(txt,x,FY(f)-28)}
+function draw(){
+ cx.clearRect(0,0,W,H);
+ for(let f=0;f<4;f++){cx.fillStyle="#8d99ae";cx.fillRect(0,FY(f),W,6);cx.fillStyle="#fff6";cx.font="11px system-ui";cx.textAlign="left";cx.fillText("Andar "+f,4,FY(f)+18)}
+ cabs.forEach(c=>{cx.fillStyle="#0b1220";cx.fillRect(c.x-22,FY(3)-52,44,FY(0)-FY(3)+60)});
+ decor.forEach(s=>door(s.x,s.f,"#3a5a8c",""));
+ doors.forEach(d=>{if(d.open){door(d.x,d.f,"#1f7a4d","✔");}else{door(d.x,d.f,"#d62828","+"+val(d));
+  if(p.c<0&&d.f==p.fl&&Math.abs(d.x-p.x)<26){cx.strokeStyle="#ffd166";cx.lineWidth=3;cx.strokeRect(d.x-14,FY(d.f)-45,28,46)}}});
+ cabs.forEach(c=>{cx.fillStyle="#f4a26144";cx.fillRect(c.x-20,c.y-48,40,48);cx.strokeStyle="#f4a261";cx.lineWidth=2;cx.strokeRect(c.x-20,c.y-48,40,54);cx.fillStyle="#f4a261";cx.fillRect(c.x-20,c.y,40,5)});
+ cx.font="30px serif";cx.textAlign="center";cx.fillText(AV[av],p.x,p.y-4)}
+function loop(){if(run){upd();draw();$("h2").textContent="⭐ "+score}requestAnimationFrame(loop)}loop();
+
+/* ===== Online (Appwrite): placar da sala e partida ao vivo ===== */
+let sala="",myId=null,board={},ws=null;
+const TB=AW.api!="collections";
+const ON=()=>!!(AW.project&&AW.db&&AW.col&&navigator.onLine);
+const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const me=()=>({sala,nome:($("nm").value||"Jogador").slice(0,20),avatar:AV[av],ano:grade,nivel:lvl,pontos:score,fase:ph,fim:false});
+async function api(path,method,body){
+ const h={"X-Appwrite-Project":AW.project};if(body)h["Content-Type"]="application/json";
+ const r=await fetch(`${AW.endpoint}${TB?`/tablesdb/${AW.db}/tables/${AW.col}/rows`:`/databases/${AW.db}/collections/${AW.col}/documents`}${path}`,{method,headers:h,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
+ if(!r.ok)throw new Error(r.status);return r.json()}
+const create=d=>api("","POST",TB?{rowId:"unique()",data:d}:{documentId:"unique()",data:d});
+function conn(){$("st").textContent=!AW.project?"⚪ Modo offline (servidor não configurado)":navigator.onLine?"🟢 Online: digite um código de sala para ver o placar ao vivo":"⚪ Sem internet: jogue normalmente; o resultado é enviado depois"}
+function pend(d){try{const a=JSON.parse(localStorage.getItem("et_pend")||"[]");a.push(d);localStorage.setItem("et_pend",JSON.stringify(a))}catch(e){}}
+async function flush(){if(!ON())return;let a=[];try{a=JSON.parse(localStorage.getItem("et_pend")||"[]")}catch(e){}if(!a.length)return;const rest=[];for(const d of a){try{await create(d)}catch(e){rest.push(d)}}try{localStorage.setItem("et_pend",JSON.stringify(rest))}catch(e){}}
+function stopW(){const w=ws;ws=null;if(w)try{w.close()}catch(e){}}
+function paint(){const h=Object.values(board).sort((a,b)=>b.pontos-a.pontos).slice(0,8).map((d,i)=>`<div class="rk${d.$id==myId?" me":""}"><span>${i+1}º ${E(d.avatar)} ${E(d.nome)} <small>${E(d.ano)}º ${d.nivel=="f"?"F":"I"} · fase ${+d.fase|0}</small></span><b>${+d.pontos|0}${d.fim?" ✔":""}</b></div>`).join("");["lv","lb"].forEach(id=>{$(id).innerHTML=h})}
+async function load(){if(!sala||!ON())return;try{
+ const q=o=>encodeURIComponent(JSON.stringify(o));
+ const r=await api("?queries%5B0%5D="+q({method:"equal",attribute:"sala",values:[sala]})+"&queries%5B1%5D="+q({method:"limit",values:[100]}),"GET");
+ board={};(r.rows||r.documents||[]).forEach(d=>board[d.$id]=d);paint()}catch(e){}}
+function watch(){stopW();if(!sala||!ON()||!window.WebSocket)return;
+ const u=AW.endpoint.replace(/^http/,"ws")+"/realtime?project="+encodeURIComponent(AW.project)+"&channels%5B%5D="+encodeURIComponent(`databases.${AW.db}.tables.${AW.col}.rows`)+"&channels%5B%5D="+encodeURIComponent(`databases.${AW.db}.collections.${AW.col}.documents`);
+ let w;try{w=ws=new WebSocket(u)}catch(e){return}
+ w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type!="event")return;const d=m.data.payload;if(!d||d.sala!=sala)return;
+  if((m.data.events||[]).some(x=>/\.delete$/.test(x)))delete board[d.$id];else board[d.$id]=d;paint()}catch(x){}};
+ w.onclose=()=>{if(ws===w)setTimeout(()=>{if(ws===w)watch()},4000)};
+ load()}
+async function onStart(){
+ stopW();sala=($("sa").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);board={};myId=null;
+ $("lvw").style.display=sala&&AW.project?"":"none";$("lh").textContent="🟢 Sala "+sala+" ao vivo";$("lv").innerHTML="";
+ if(!sala||!ON())return;
+ try{const d=await create(me());myId=d.$id;board[myId]=d}catch(e){}
+ paint();watch()}
+async function push(fim){
+ if(!sala||!AW.project)return;const d=me();d.fim=!!fim;
+ if(!ON()){if(fim)pend(d);return}
+ if(!myId&&!fim)return;
+ try{if(myId)await api("/"+myId,"PATCH",{data:{pontos:d.pontos,fase:d.fase,fim:d.fim}});else{const r=await create(d);myId=r.$id}}catch(e){if(fim)pend(d)}}
+addEventListener("online",()=>{conn();flush();if(sala&&!ws)watch()});addEventListener("offline",conn);
+conn();flush();
+
+/* Controles */
+const hold=(id,k)=>{const e=$(id),s=v=>ev=>{ev.preventDefault();K[k]=v};e.onpointerdown=s(1);e.onpointerup=e.onpointerleave=e.onpointercancel=s(0)};
+hold("bl","l");hold("br","r");$("ba").onpointerdown=e=>{e.preventDefault();act()};
+addEventListener("keydown",e=>{if(e.key=="ArrowLeft")K.l=1;if(e.key=="ArrowRight")K.r=1;if([" ","ArrowUp","Enter"].includes(e.key)&&run){e.preventDefault();act()}});
+addEventListener("keyup",e=>{if(e.key=="ArrowLeft")K.l=0;if(e.key=="ArrowRight")K.r=0});
+</script></body></html>
