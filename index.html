@@ -53,7 +53,7 @@ canvas{display:block;margin:0 auto;border-radius:12px;width:min(100%,calc(60vh*4
 <div id="hud"><span id="h1"></span><span id="h2"></span><span id="h3"></span></div>
 <canvas id="cv" width="480" height="560"></canvas>
 <p class="mu" id="tt" style="text-align:center;min-height:1.5em;margin:6px 0"></p><div id="ctl"><button class="b" id="bl">◀</button><button class="b" id="bjl">⤶ Pular</button><button class="b" id="bpu">▲ Subir</button><button class="b" id="bpd">▼ Descer</button><button class="b" id="ba">🔧 Usar</button><button class="b" id="bjr">Pular ⤷</button><button class="b" id="br">▶</button></div>
-<p class="mu" style="text-align:center">Teclado: ← → andam · PgUp/PgDn sobem e descem o elevador · PgUp+Home pula à esquerda · PgDn+End pula à direita · Espaço usa porta ou alavanca.</p>
+<p class="mu" style="text-align:center">Teclado: ← → andam · PgUp/PgDn sobem e descem o elevador · PgUp+Home pula à esquerda · PgDn+End pula à direita (ou Z e X, ou ↑ com ←/→) · Espaço usa porta ou alavanca.</p>
 <div id="lvw" class="card" style="display:none"><b id="lh"></b><div id="lv"></div></div>
 </section>
 
@@ -73,7 +73,7 @@ const $=id=>document.getElementById(id),W=480,H=560,WH=900,FY=f=>WH-30-f*85;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const AV=["👦🏻","👦🏽","👦🏿","👧🏻","👧🏽","👧🏿","🧑🏻‍🦱","👩🏾‍🦱"];
 let av=0,grade="4",lvl="f",ph=1,score=0,lives=3,doors=[],decor=[],cabs=[],p={},sp=1.5,run=0,NF=10,obs=[],lev=[],cam=0,vozOn=true,gifts=[],mo={x:210},TH={};
-const K={l:0,r:0,pu:0,pd:0,pgu:0,pgd:0,hm:0,en:0};
+const K={l:0,r:0,pu:0,pd:0,pgu:0,pgd:0,hm:0,en:0,au:0,jl:0,jr:0};
 
 /* Banco de perguntas: [enunciado, [alternativas], índice correto, grau de dificuldade 1-4]. Cada fase usa um par: (1,2), (2,3), (3,4) */
 const Q={
@@ -172,7 +172,7 @@ const S=[
 ["🔌 Fio elétrico e circuito","O fio tem <b>metal por dentro</b> (conduz a corrente) e <b>plástico por fora</b> (isola e evita choques). Num circuito com pilha, lâmpada e fios, se o material testado for condutor, a lâmpada acende."],
 ["➡️ Como o calor se propaga","<b>Condução</b>: nos sólidos, por contato entre as partículas (colher na panela).<br><b>Convecção</b>: nos líquidos e gases; o quente sobe e o frio desce.<br><b>Radiação</b>: por ondas, até no vácuo (o calor do Sol). Cores escuras absorvem mais radiação; claras refletem mais."],
 ["🧴 Garrafa térmica e coletor solar","<b>Garrafa térmica</b>: parede dupla com vácuo (corta condução e convecção), espelhada (reflete radiação) e tampa vedada.<br><b>Coletor solar</b>: placa escura absorve a radiação do Sol; a água esquenta e sobe por convecção até o reservatório."],
-["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. A cada fase aparecem mais portas vermelhas: 12 na primeira (3 nos andares 1 a 3, 4 nos andares 4 a 6 e 5 nos andares 7 a 10) e 24 na última. Abra todas, desça ao térreo, pegue a <b>motocicleta</b> 🏍️ e suba nela para ir à próxima fase. Em cada andar há um 🎁 com pergunta de verdadeiro ou falso (botão Usar) e uma ⭐ que dá pontos só de encostar. Cuidado: <b>caixotes</b> e <b>cactos</b> tiram 1 ❤, e o <b>vão do elevador</b> sem cabine também. Pule com o pulo lateral: PgUp+Home para a esquerda e PgDn+End para a direita (no celular, botões Pular). Portões laranja abrem com a alavanca 🔧. No nível difícil, as perguntas valem mais e os elevadores andam mais rápido. Você tem 3 ❤: errar pergunta, bater em obstáculo ou cair tira um. Perdeu os 3, fim de jogo!"]];
+["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. A cada fase aparecem mais portas vermelhas: 12 na primeira (3 nos andares 1 a 3, 4 nos andares 4 a 6 e 5 nos andares 7 a 10) e 24 na última. Abra todas, desça ao térreo, pegue a <b>motocicleta</b> 🏍️ e suba nela para ir à próxima fase. Em cada andar há um 🎁 com pergunta de verdadeiro ou falso (botão Usar) e uma ⭐ que dá pontos só de encostar. Cuidado: <b>caixotes</b> e <b>cactos</b> tiram 1 ❤, e o <b>vão do elevador</b> sem cabine também. Pule com o pulo lateral: PgUp+Home para a esquerda e PgDn+End para a direita; se o teclado não registrar as duas teclas juntas, use Z (esquerda) e X (direita) ou ↑ com ← ou → (no celular, botões Pular). Portões laranja abrem com a alavanca 🔧. No nível difícil, as perguntas valem mais e os elevadores andam mais rápido. Você tem 3 ❤: errar pergunta, bater em obstáculo ou cair tira um. Perdeu os 3, fim de jogo!"]];
 let si=0;
 function sl(d,mv){si=mv?si+d:0;if(si<0)si=0;if(si>=S.length){go("s-sel");return}$("jt").innerHTML=S[si][0];$("jx").innerHTML=S[si][1];$("jn").textContent=(si+1)+" de "+S.length;falar(S[si][0]+". "+S[si][1])}
 function go(id){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id==id));try{speechSynthesis.cancel()}catch(e){}run=id=="s-game";if(id=="s-menu")stopW()}
@@ -249,7 +249,7 @@ function upd(){
  else{const air=p.jy||p.vy;let nx=Math.max(16,Math.min(W-16,p.x+(air?p.vx:dx)));
   
   obs.forEach(o=>{if(o.f!==p.fl||!o.t||o.open)return;const dd=Math.abs(nx-o.x);if(dd<10&&dd<Math.abs(p.x-o.x)&&(o.t||p.jy>-20))nx=p.x});
-  if(air&&nx===p.x)p.vx=0;p.x=nx;p.y=FY(p.fl);{const L=K.pgu&&K.hm,R=K.pgd&&K.en;if((L||R)&&!p.jy&&!p.vy){p.vy=-6.2;p.vx=L?-3.4:3.4;p.d=L?-1:1}}if(p.vy||p.jy){p.vy+=.45;p.jy+=p.vy;if(p.jy>=0){p.jy=0;p.vy=0;p.vx=0}}
+  if(air&&nx===p.x)p.vx=0;p.x=nx;p.y=FY(p.fl);{const L=(K.pgu&&K.hm)||K.jl||(K.au&&K.l),R=(K.pgd&&K.en)||K.jr||(K.au&&K.r);if((L||R)&&!p.jy&&!p.vy){p.vy=-6.2;p.vx=L?-3.4:3.4;p.d=L?-1:1}}if(p.vy||p.jy){p.vy+=.45;p.jy+=p.vy;if(p.jy>=0){p.jy=0;p.vy=0;p.vx=0}}
   if(p.inv>0)p.inv--;else obs.forEach(o=>{if(!o.t&&o.f===p.fl&&Math.abs(p.x-o.x)<9&&p.jy>-(o.h-3))hurt(o)});gifts.forEach(g=>{if(!g.done&&g.k&&g.f===p.fl&&Math.abs(g.x-p.x)<14&&p.jy>-30){g.done=1;const sv=10*ML();score+=sv;hud();say("Presente: +"+sv+" pontos!");window.push&&push(0)}});
   cabs.forEach((c,i)=>{if(c.f===p.fl&&Math.abs(p.x-c.x)<12)p.c=i;else if(p.c<0&&!p.jy&&!p.vy&&p.fl>0&&c.f!==p.fl&&Math.abs(p.x-c.x)<16)startFall(c)})}}
 
@@ -340,8 +340,8 @@ conn();flush();
 /* Controles */
 const hold=(id,k)=>{const e=$(id),s=v=>ev=>{ev.preventDefault();[].concat(k).forEach(x=>K[x]=v)};e.onpointerdown=s(1);e.onpointerup=e.onpointerleave=e.onpointercancel=s(0)};
 hold("bl","l");hold("br","r");hold("bpu","pu");hold("bpd","pd");hold("bjl",["pgu","hm"]);hold("bjr",["pgd","en"]);$("ba").onpointerdown=e=>{e.preventDefault();act()};
-const KM={PageUp:["pgu","pu"],PageDown:["pgd","pd"],ArrowUp:["pu"],ArrowDown:["pd"],Home:["hm"],End:["en"],ArrowLeft:["l"],ArrowRight:["r"]};
-addEventListener("keydown",e=>{(KM[e.code]||[]).forEach(k=>K[k]=1);if(KM[e.code]&&run)e.preventDefault();if([" ","Enter","e"].includes(e.key)&&run&&!e.repeat){e.preventDefault();act()}});
-addEventListener("keyup",e=>{(KM[e.code]||[]).forEach(k=>K[k]=0)});
+const KM={PageUp:["pgu","pu"],PageDown:["pgd","pd"],ArrowUp:["pu","au"],z:["jl"],Z:["jl"],x:["jr"],X:["jr"],ArrowDown:["pd"],Home:["hm"],End:["en"],ArrowLeft:["l"],ArrowRight:["r"]};
+addEventListener("keydown",e=>{(KM[e.key]||KM[e.code]||[]).forEach(k=>K[k]=1);if((KM[e.key]||KM[e.code])&&run)e.preventDefault();if([" ","Enter","e"].includes(e.key)&&run&&!e.repeat){e.preventDefault();act()}});
+addEventListener("keyup",e=>{(KM[e.key]||KM[e.code]||[]).forEach(k=>K[k]=0)});
 addEventListener("blur",()=>Object.keys(K).forEach(k=>K[k]=0));
 </script></body></html>
