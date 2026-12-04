@@ -25,6 +25,12 @@ canvas{display:block;margin:0 auto;border-radius:12px;width:min(100%,calc(60vh*4
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;align-items:center;justify-content:center;padding:14px}
 #modal.on{display:flex}#mb{background:var(--card);border-radius:16px;padding:16px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
 .rk{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-radius:8px;font-size:.88rem}.rk.me{background:var(--bd);font-weight:700}#lv{max-height:7em;overflow:auto}
+#pad{display:none;justify-content:space-between;align-items:center;gap:10px;margin:8px auto 0;max-width:520px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.dp{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;width:min(44vw,190px);aspect-ratio:1}
+.ab{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:min(46vw,200px)}
+.pb{font:inherit;font-size:1.5rem;line-height:1;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--fg);min-height:56px;touch-action:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pb small{font-size:.6rem;opacity:.8}.pb:active{background:var(--ac);color:#fff}.pb.fire{background:var(--ac);color:#fff;min-height:70px}
+@media (pointer:coarse){canvas{width:min(100%,calc(52vh*480/560))}}
 </style></head><body>
 
 <section class="scr on" id="s-menu">
@@ -54,8 +60,9 @@ canvas{display:block;margin:0 auto;border-radius:12px;width:min(100%,calc(60vh*4
 <section class="scr" id="s-game">
 <div id="hud"><span id="h1"></span><span id="h2"></span><span id="h3"></span></div>
 <canvas id="cv" width="480" height="560"></canvas>
-<p class="mu" id="tt" style="text-align:center;min-height:1.5em;margin:6px 0"></p><div id="ctl"><button class="b" id="bl">◀</button><button class="b" id="bjl">⤶ Pular</button><button class="b" id="bpu">▲ Subir</button><button class="b" id="bpd">▼ Descer</button><button class="b" id="bfi">🔫 Atirar</button><button class="b" id="ba">🔧 Usar</button><button class="b" id="bjr">Pular ⤷</button><button class="b" id="br">▶</button></div>
-<p class="mu" style="text-align:center">Teclado: ← → andam · ↑ ↓ ou PgUp/PgDn sobem e descem (escada e elevador) · F atira · PgUp+Home pula à esquerda · PgDn+End pula à direita (ou Z e X) · Espaço usa porta, presente ou moto.</p>
+<p class="mu" id="tt" style="text-align:center;min-height:1.5em;margin:6px 0"></p><div id="pad" oncontextmenu="return false"><div class="dp"><button class="pb" id="bpu" style="grid-area:1/2">▲</button><button class="pb" id="bl" style="grid-area:2/1">◀</button><button class="pb" id="br" style="grid-area:2/3">▶</button><button class="pb" id="bpd" style="grid-area:3/2">▼</button></div><div class="ab"><button class="pb" id="bjl">⤶<small>pular</small></button><button class="pb" id="bjr">⤷<small>pular</small></button><button class="pb" id="ba">🔧<small>usar</small></button><button class="pb fire" id="bfi">🔫<small>atirar</small></button></div></div>
+<button class="b s" style="display:block;margin:6px auto" onclick="padSet($('pad').style.display=='none')">🎮 Mostrar ou ocultar o controle virtual</button>
+<p class="mu" style="text-align:center">Teclado: ← → andam · ↑ ↓ ou PgUp/PgDn sobem e descem (escada e elevador) · Espaço atira · PgUp+Home pula à esquerda · PgDn+End pula à direita (ou Z e X) · E ou Enter usa porta, presente ou moto.</p>
 <div id="lvw" class="card" style="display:none"><b id="lh"></b><div id="lv"></div></div>
 </section>
 
@@ -174,7 +181,7 @@ const S=[
 ["🔌 Fio elétrico e circuito","O fio tem <b>metal por dentro</b> (conduz a corrente) e <b>plástico por fora</b> (isola e evita choques). Num circuito com pilha, lâmpada e fios, se o material testado for condutor, a lâmpada acende."],
 ["➡️ Como o calor se propaga","<b>Condução</b>: nos sólidos, por contato entre as partículas (colher na panela).<br><b>Convecção</b>: nos líquidos e gases; o quente sobe e o frio desce.<br><b>Radiação</b>: por ondas, até no vácuo (o calor do Sol). Cores escuras absorvem mais radiação; claras refletem mais."],
 ["🧴 Garrafa térmica e coletor solar","<b>Garrafa térmica</b>: parede dupla com vácuo (corta condução e convecção), espelhada (reflete radiação) e tampa vedada.<br><b>Coletor solar</b>: placa escura absorve a radiação do Sol; a água esquenta e sobe por convecção até o reservatório."],
-["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. Você sai de uma porta azul no andar mais alto e precisa descer até o térreo, onde está a <b>motocicleta</b> 🏍️. No caminho, abra as portas vermelhas (no máximo uma por andar; a cada fase aparecem mais portas, de 5 até 9) e responda às perguntas, que mudam a cada jogo. Com todas as portas abertas, chegue ao térreo, suba na moto e siga para a próxima fase. Use as <b>escadas</b> (setas ↑ e ↓ ou os botões Subir e Descer) e os elevadores (PgUp sobe e PgDn desce). Cuidado: <b>inimigos</b> saem das portas azuis e atiram em você! Atire neles com a tecla <b>F</b> (no celular, o botão Atirar); cada inimigo derrotado dá pontos, e cada tiro que acerta você tira 1 ❤. Pule para desviar: PgUp+Home para a esquerda e PgDn+End para a direita; se o teclado não registrar as duas teclas juntas, use Z (esquerda) e X (direita) (no celular, botões Pular). Alguns andares têm um 🎁 com pergunta de verdadeiro ou falso (botão Usar), e todos têm uma ⭐ que dá pontos só de encostar. No nível difícil, as perguntas valem mais e aparecem mais inimigos. Você tem 5 ❤. Perdeu os 5, fim de jogo!"]];
+["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. Você sai de uma porta azul no andar mais alto e precisa descer até o térreo, onde está a <b>motocicleta</b> 🏍️. No caminho, abra as portas vermelhas (no máximo uma por andar; a cada fase aparecem mais portas, de 5 até 9) e responda às perguntas, que mudam a cada jogo. Com todas as portas abertas, chegue ao térreo, suba na moto e siga para a próxima fase. Use as <b>escadas</b> (setas ↑ e ↓, ou ▲ e ▼ do controle no celular; para sair da escada, aperte ← ou →) e os elevadores (PgUp sobe e PgDn desce). Cuidado: <b>inimigos</b> saem das portas azuis, passeiam pelos andares e usam as escadas ao acaso, sem perseguir você, e atiram quando você aparece à frente deles no mesmo andar! Atire neles com a <b>barra de espaço</b> (no celular, o botão 🔫); cada inimigo derrotado dá pontos, e cada tiro que acerta você tira 1 ❤. Pule para desviar: PgUp+Home para a esquerda e PgDn+End para a direita; se o teclado não registrar as duas teclas juntas, use Z (esquerda) e X (direita) (no celular, botões ⤶ e ⤷). Alguns andares têm um 🎁 com pergunta de verdadeiro ou falso (tecla E ou Enter; no celular, o botão 🔧), e todos têm uma ⭐ que dá pontos só de encostar. No nível difícil, as perguntas valem mais e aparecem mais inimigos. Você tem 5 ❤. Perdeu os 5, fim de jogo!"]];
 let si=0;
 function sl(d,mv){si=mv?si+d:0;if(si<0)si=0;if(si>=S.length){go("s-sel");return}$("jt").innerHTML=S[si][0];$("jx").innerHTML=S[si][1];$("jn").textContent=(si+1)+" de "+S.length;falar(S[si][0]+". "+S[si][1])}
 function go(id){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id==id));try{speechSynthesis.cancel()}catch(e){}run=id=="s-game";if(id=="s-menu")stopW()}
@@ -245,7 +252,7 @@ function upd(){
  if(p.fall){p.vf+=.55;p.y+=p.vf;p.x=p.fx;p.jy=p.vy=p.vx=0;
   for(let i=0;i<cabs.length;i++){const c=cabs[i];if(c.x===p.fx&&Math.abs(p.y-c.y)<=Math.max(8,p.vf+3)){p.fall=0;p.c=i;p.y=c.y;return}}
   if(p.y>=FY(0)){p.y=FY(0);p.fl=0;p.fall=0}return}
- if(p.st){const s=p.st,v=(K.pu-K.pd)*.016;p.sp=Math.max(0,Math.min(1,p.sp+v));p.y=FY(s.f)-p.sp*85;p.x=s.x-s.d*20+s.d*40*p.sp;p.jy=p.vy=p.vx=0;p.mv=v!=0;if(v)p.w++;
+ if(p.st){const s=p.st,v=(K.pu-K.pd)*.016,hx=(K.r-K.l)||(K.jr?1:K.jl?-1:0)||((K.pgd&&K.en)?1:(K.pgu&&K.hm)?-1:0);if(hx&&!v){const t=p.sp>=.5;p.fl=s.f+(t?1:0);p.x=t?s.x+s.d*20:s.x-s.d*20;p.y=FY(p.fl);p.st=null;p.d=hx;return}p.sp=Math.max(0,Math.min(1,p.sp+v));p.y=FY(s.f)-p.sp*85;p.x=s.x-s.d*20+s.d*40*p.sp;p.jy=p.vy=p.vx=0;p.mv=v!=0;if(v)p.w++;
   if(p.sp>=1){p.fl=s.f+1;p.x=s.x+s.d*20;p.y=FY(p.fl);p.st=null}else if(p.sp<=0){p.fl=s.f;p.x=s.x-s.d*20;p.y=FY(p.fl);p.st=null}return}
  const dx=(K.r-K.l)*2.3;p.mv=dx!=0;if(dx)p.d=dx>0?1:-1;if(p.mv)p.w++;
  if(p.c>=0){const c=cabs[p.c];p.y=c.y;p.jy=p.vy=p.vx=0;p.x+=dx;
@@ -255,8 +262,8 @@ function upd(){
   cabs.forEach(c=>{if(c.f!==p.fl&&Math.abs(nx-c.x)<22&&Math.abs(nx-c.x)<Math.abs(p.x-c.x))nx=p.x});
   obs.forEach(o=>{if(o.f!==p.fl||!o.t||o.open)return;const dd=Math.abs(nx-o.x);if(dd<10&&dd<Math.abs(p.x-o.x)&&(o.t||p.jy>-20))nx=p.x});
   if(air&&nx===p.x)p.vx=0;p.x=nx;p.y=FY(p.fl);
-  if(!p.jy&&!p.vy){if(K.pu&&!K.hm&&!K.jl){const s=stairs.find(s=>s.f===p.fl&&Math.abs(p.x-(s.x-s.d*20))<10);if(s){p.st=s;p.sp=0;p.x=s.x-s.d*20;return}}
-   if(K.pd&&!K.en&&!K.jr){const s=stairs.find(s=>s.f===p.fl-1&&Math.abs(p.x-(s.x+s.d*20))<10);if(s){p.st=s;p.sp=1;p.x=s.x+s.d*20;return}}}
+  if(!p.jy&&!p.vy){if(K.pu&&!K.hm&&!K.jl){const s=stairs.find(s=>s.f===p.fl&&Math.abs(p.x-(s.x-s.d*20))<14);if(s){p.st=s;p.sp=0;p.x=s.x-s.d*20;return}}
+   if(K.pd&&!K.en&&!K.jr){const s=stairs.find(s=>s.f===p.fl-1&&Math.abs(p.x-(s.x+s.d*20))<14);if(s){p.st=s;p.sp=1;p.x=s.x+s.d*20;return}}}
   {const L=(K.pgu&&K.hm)||K.jl,R=(K.pgd&&K.en)||K.jr;if((L||R)&&!p.jy&&!p.vy){p.vy=-6.2;p.vx=L?-3.4:3.4;p.d=L?-1:1}}if(p.vy||p.jy){p.vy+=.45;p.jy+=p.vy;if(p.jy>=0){p.jy=0;p.vy=0;p.vx=0}}
   gifts.forEach(g=>{if(!g.done&&g.k&&g.f===p.fl&&Math.abs(g.x-p.x)<14&&p.jy>-30){g.done=1;const sv=10*ML();score+=sv;hud();say("Presente: +"+sv+" pontos!");window.push&&push(0)}});
   cabs.forEach((c,i)=>{if(c.f===p.fl&&Math.abs(p.x-c.x)<12)p.c=i})}}
@@ -307,7 +314,7 @@ function moto(x,y,r){const c=cx;c.fillStyle="#222";[-16,16].forEach(k=>{c.beginP
 const nextQ=()=>{if(!qp||!qp.length)qp=shuf([...Array(Q[grade][lvl].length).keys()]);return qp.pop()};
 function dano(){lives--;p.inv=100;hud();say("Você foi atingido! -1 ❤");falar("Ai!");window.push&&push(0);if(lives<=0)fim(0)}
 function spawnE(){const pf=Math.round((FY(0)-p.y)/85),c=decor.filter(d=>Math.abs(d.f-pf)<=3&&(d.f!=pf||Math.abs(d.x-p.x)>120)),a=c.length?c:decor,d=a[Math.random()*a.length|0];
- d.fl=40;ens.push({x:d.x,f:d.f,y:FY(d.f),st:null,sd:0,sp:0,d:-1,w:0,mv:0,cd:60+(Math.random()*60|0),h:["🥷","🤖","👺","💀"][Math.random()*4|0]})}
+ d.fl=40;ens.push({x:d.x,f:d.f,y:FY(d.f),st:null,sd:0,sp:0,d:Math.random()<.5?-1:1,w:0,mv:0,t:40+(Math.random()*80|0),goal:null,cd:60+(Math.random()*60|0),h:["🥷","🤖","👺","💀"][Math.random()*4|0]})}
 function updE(){
  const pf=Math.max(0,Math.min(NF-1,Math.round((FY(0)-p.y)/85)));
  if(p.inv>0)p.inv--;if(p.cd>0)p.cd--;
@@ -317,16 +324,19 @@ function updE(){
  ens.forEach(e=>{e.mv=0;
   if(e.st){const s=e.st;e.sp+=e.sd/70;e.y=FY(s.f)-e.sp*85;e.x=s.x-s.d*20+s.d*40*e.sp;e.mv=1;e.w++;
    if(e.sp>=1){e.f=s.f+1;e.x=s.x+s.d*20;e.y=FY(e.f);e.st=null}else if(e.sp<=0){e.f=s.f;e.x=s.x-s.d*20;e.y=FY(e.f);e.st=null}return}
-  e.y=FY(e.f);
-  if(e.f==pf){const dx=p.x-e.x;e.d=dx<0?-1:1;if(Math.abs(dx)>150){e.x+=e.d*1.1;e.mv=1;e.w++}
-   if(--e.cd<=0&&Math.abs(dx)<320){bul.push({x:e.x+e.d*10,y:e.y-22,vx:e.d*3.6,o:0});e.cd=80+(Math.random()*70|0)}}
-  else{const up=pf>e.f,ss=stairs.filter(s=>s.f==(up?e.f:e.f-1)).map(s=>({s,x:up?s.x-s.d*20:s.x+s.d*20})).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
-   if(ss){const dx=ss.x-e.x;if(Math.abs(dx)<3){e.st=ss.s;e.sd=up?1:-1;e.sp=up?0:1}else{e.d=dx<0?-1:1;e.x+=e.d*1.1;e.mv=1;e.w++}}}
+  e.y=FY(e.f);const dx=p.x-e.x;
+  if(e.f==pf&&Math.sign(dx)==e.d&&Math.abs(dx)<320&&--e.cd<=0){bul.push({x:e.x+e.d*10,y:e.y-22,vx:e.d*3.6,o:0});e.cd=80+(Math.random()*70|0)}
+  if(--e.t<=0){e.t=80+(Math.random()*140|0);const r=Math.random();
+   if(r<.35){const op=[];stairs.forEach(s=>{if(s.f==e.f)op.push({s,up:1,x:s.x-s.d*20});if(s.f==e.f-1)op.push({s,up:0,x:s.x+s.d*20})});e.goal=op.length?op[Math.random()*op.length|0]:null}
+   else{e.goal=null;if(r<.6)e.d=-e.d}}
+  if(e.goal){const g=e.goal,gx=g.x-e.x;if(Math.abs(gx)<3){e.st=g.s;e.sd=g.up?1:-1;e.sp=g.up?0:1;e.goal=null}else{e.d=gx<0?-1:1;e.x+=e.d*1.1;e.mv=1;e.w++}}
+  else{e.x+=e.d*.8;e.mv=1;e.w++;if(e.x<=95){e.x=95;e.d=1}if(e.x>=385){e.x=385;e.d=-1}}
   e.x=Math.max(90,Math.min(390,e.x))});
  bul=bul.filter(b=>{b.x+=b.vx;if(b.x<-10||b.x>W+10)return false;
   if(b.o){const e=ens.find(e=>Math.abs(b.x-e.x)<10&&Math.abs(b.y-(e.y-22))<16);if(e){ens.splice(ens.indexOf(e),1);const v=20*ML();score+=v;fxs.push({x:e.x,y:e.y-22,t:18});hud();say("Inimigo derrotado! +"+v+" pontos");window.push&&push(0);return false}}
   else if(p.inv<=0&&!p.ride&&Math.abs(b.x-p.x)<9&&Math.abs(b.y-(p.y+p.jy-22))<18){dano();return false}
   return true})}
+const padSet=on=>{$("pad").style.display=on?"flex":"none"};padSet(!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches));
 function loop(){if(run){upd();draw();$("h2").textContent="⭐ "+score;$("h1").textContent="Fase "+ph+"/"+NPH+" ("+TH.n+") · "+(a=>a>0?"Andar "+(a+1):"Térreo")(Math.round((WH-30-p.y)/85))}requestAnimationFrame(loop)}loop();
 
 /* ===== Online (Appwrite): placar da sala e partida ao vivo ===== */
@@ -373,8 +383,8 @@ conn();flush();
 /* Controles */
 const hold=(id,k)=>{const e=$(id),s=v=>ev=>{ev.preventDefault();[].concat(k).forEach(x=>K[x]=v)};e.onpointerdown=s(1);e.onpointerup=e.onpointerleave=e.onpointercancel=s(0)};
 hold("bl","l");hold("br","r");hold("bfi","fire");hold("bpu","pu");hold("bpd","pd");hold("bjl",["pgu","hm"]);hold("bjr",["pgd","en"]);$("ba").onpointerdown=e=>{e.preventDefault();act()};
-const KM={PageUp:["pgu","pu"],PageDown:["pgd","pd"],ArrowUp:["pu","au"],f:["fire"],F:["fire"],z:["jl"],Z:["jl"],x:["jr"],X:["jr"],ArrowDown:["pd"],Home:["hm"],End:["en"],ArrowLeft:["l"],ArrowRight:["r"]};
-addEventListener("keydown",e=>{if(e.key=="Escape"&&($("s-jp").classList.contains("on")||$("s-menu").classList.contains("on")))go("s-sel");(KM[e.key]||KM[e.code]||[]).forEach(k=>K[k]=1);if((KM[e.key]||KM[e.code])&&run)e.preventDefault();if([" ","Enter","e"].includes(e.key)&&run&&!e.repeat){e.preventDefault();act()}});
+const KM={PageUp:["pgu","pu"],PageDown:["pgd","pd"],ArrowUp:["pu","au"],f:["fire"],F:["fire"],Space:["fire"]," ":["fire"],z:["jl"],Z:["jl"],x:["jr"],X:["jr"],ArrowDown:["pd"],Home:["hm"],End:["en"],ArrowLeft:["l"],ArrowRight:["r"]};
+addEventListener("keydown",e=>{if(e.key=="Escape"&&($("s-jp").classList.contains("on")||$("s-menu").classList.contains("on")))go("s-sel");(KM[e.key]||KM[e.code]||[]).forEach(k=>K[k]=1);if((KM[e.key]||KM[e.code])&&run)e.preventDefault();if(["Enter","e","E"].includes(e.key)&&run&&!e.repeat){e.preventDefault();act()}});
 addEventListener("keyup",e=>{(KM[e.key]||KM[e.code]||[]).forEach(k=>K[k]=0)});
 addEventListener("blur",()=>Object.keys(K).forEach(k=>K[k]=0));
 </script></body></html>
