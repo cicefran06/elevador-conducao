@@ -54,8 +54,8 @@ canvas{display:block;margin:0 auto;border-radius:12px;width:min(100%,calc(60vh*4
 <section class="scr" id="s-game">
 <div id="hud"><span id="h1"></span><span id="h2"></span><span id="h3"></span></div>
 <canvas id="cv" width="480" height="560"></canvas>
-<p class="mu" id="tt" style="text-align:center;min-height:1.5em;margin:6px 0"></p><div id="ctl"><button class="b" id="bl">◀</button><button class="b" id="bjl">⤶ Pular</button><button class="b" id="bpu">▲ Subir</button><button class="b" id="bpd">▼ Descer</button><button class="b" id="ba">🔧 Usar</button><button class="b" id="bjr">Pular ⤷</button><button class="b" id="br">▶</button></div>
-<p class="mu" style="text-align:center">Teclado: ← → andam · PgUp/PgDn sobem e descem o elevador · PgUp+Home pula à esquerda · PgDn+End pula à direita (ou Z e X, ou ↑ com ←/→) · Espaço usa porta ou alavanca.</p>
+<p class="mu" id="tt" style="text-align:center;min-height:1.5em;margin:6px 0"></p><div id="ctl"><button class="b" id="bl">◀</button><button class="b" id="bjl">⤶ Pular</button><button class="b" id="bpu">▲ Subir</button><button class="b" id="bpd">▼ Descer</button><button class="b" id="bfi">🔫 Atirar</button><button class="b" id="ba">🔧 Usar</button><button class="b" id="bjr">Pular ⤷</button><button class="b" id="br">▶</button></div>
+<p class="mu" style="text-align:center">Teclado: ← → andam · ↑ ↓ ou PgUp/PgDn sobem e descem (escada e elevador) · F atira · PgUp+Home pula à esquerda · PgDn+End pula à direita (ou Z e X) · Espaço usa porta, presente ou moto.</p>
 <div id="lvw" class="card" style="display:none"><b id="lh"></b><div id="lv"></div></div>
 </section>
 
@@ -74,8 +74,8 @@ const AW={endpoint:"https://nyc.cloud.appwrite.io/v1",project:"6b08358400394ef64
 const $=id=>document.getElementById(id),W=480,H=560,WH=900,FY=f=>WH-30-f*85;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const AV=["👦🏻","👦🏽","👦🏿","👧🏻","👧🏽","👧🏿","🧑🏻‍🦱","👩🏾‍🦱"];
-let av=0,grade="4",lvl="f",ph=1,score=0,lives=3,doors=[],decor=[],cabs=[],p={},sp=1.5,run=0,NF=10,obs=[],lev=[],cam=0,vozOn=true,gifts=[],mo={x:210},TH={};
-const K={l:0,r:0,pu:0,pd:0,pgu:0,pgd:0,hm:0,en:0,au:0,jl:0,jr:0};
+let av=0,grade="4",lvl="f",ph=1,score=0,lives=3,doors=[],decor=[],cabs=[],p={},sp=1.5,run=0,NF=10,obs=[],lev=[],cam=0,vozOn=true,gifts=[],mo={x:210},TH={},ens=[],bul=[],fxs=[],stairs=[],spt=0,qp=null,SPT=400,MAXE=3;
+const K={l:0,r:0,pu:0,pd:0,pgu:0,pgd:0,hm:0,en:0,au:0,jl:0,jr:0,fire:0};
 
 /* Banco de perguntas: [enunciado, [alternativas], índice correto, grau de dificuldade 1-4]. Cada fase usa um par: (1,2), (2,3), (3,4) */
 const Q={
@@ -174,7 +174,7 @@ const S=[
 ["🔌 Fio elétrico e circuito","O fio tem <b>metal por dentro</b> (conduz a corrente) e <b>plástico por fora</b> (isola e evita choques). Num circuito com pilha, lâmpada e fios, se o material testado for condutor, a lâmpada acende."],
 ["➡️ Como o calor se propaga","<b>Condução</b>: nos sólidos, por contato entre as partículas (colher na panela).<br><b>Convecção</b>: nos líquidos e gases; o quente sobe e o frio desce.<br><b>Radiação</b>: por ondas, até no vácuo (o calor do Sol). Cores escuras absorvem mais radiação; claras refletem mais."],
 ["🧴 Garrafa térmica e coletor solar","<b>Garrafa térmica</b>: parede dupla com vácuo (corta condução e convecção), espelhada (reflete radiação) e tampa vedada.<br><b>Coletor solar</b>: placa escura absorve a radiação do Sol; a água esquenta e sobe por convecção até o reservatório."],
-["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. Como no jogo original, você começa no andar mais alto e precisa descer até o térreo, onde só existe a <b>motocicleta</b> 🏍️. No caminho, abra as portas vermelhas (no máximo uma por andar): a cada fase aparecem mais portas, de 5 até 9. Com todas abertas, chegue ao térreo, suba na moto e siga para a próxima fase. Alguns andares têm um 🎁 com pergunta de verdadeiro ou falso (botão Usar), e todos têm uma ⭐ que dá pontos só de encostar. Cuidado: <b>caixotes</b> e <b>cactos</b> tiram 1 ❤. O vão do elevador sem cabine fica bloqueado: espere a cabine chegar. Dentro do elevador, PgUp sobe e PgDn desce. Pule com o pulo lateral: PgUp+Home para a esquerda e PgDn+End para a direita; se o teclado não registrar as duas teclas juntas, use Z (esquerda) e X (direita) ou ↑ com ← ou → (no celular, botões Pular). Portões laranja abrem com a alavanca 🔧. No nível difícil, as perguntas valem mais e os elevadores andam mais rápido. Você tem 5 ❤: errar pergunta ou bater em obstáculo tira um. Perdeu os 5, fim de jogo!"]];
+["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. Você sai de uma porta azul no andar mais alto e precisa descer até o térreo, onde está a <b>motocicleta</b> 🏍️. No caminho, abra as portas vermelhas (no máximo uma por andar; a cada fase aparecem mais portas, de 5 até 9) e responda às perguntas, que mudam a cada jogo. Com todas as portas abertas, chegue ao térreo, suba na moto e siga para a próxima fase. Use as <b>escadas</b> (setas ↑ e ↓ ou os botões Subir e Descer) e os elevadores (PgUp sobe e PgDn desce). Cuidado: <b>inimigos</b> saem das portas azuis e atiram em você! Atire neles com a tecla <b>F</b> (no celular, o botão Atirar); cada inimigo derrotado dá pontos, e cada tiro que acerta você tira 1 ❤. Pule para desviar: PgUp+Home para a esquerda e PgDn+End para a direita; se o teclado não registrar as duas teclas juntas, use Z (esquerda) e X (direita) (no celular, botões Pular). Alguns andares têm um 🎁 com pergunta de verdadeiro ou falso (botão Usar), e todos têm uma ⭐ que dá pontos só de encostar. No nível difícil, as perguntas valem mais e aparecem mais inimigos. Você tem 5 ❤. Perdeu os 5, fim de jogo!"]];
 let si=0;
 function sl(d,mv){si=mv?si+d:0;if(si<0)si=0;if(si>=S.length){go("s-sel");return}$("jt").innerHTML=S[si][0];$("jx").innerHTML=S[si][1];$("jn").textContent=(si+1)+" de "+S.length;falar(S[si][0]+". "+S[si][1])}
 function go(id){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id==id));try{speechSynthesis.cancel()}catch(e){}run=id=="s-game";if(id=="s-menu")stopW()}
@@ -187,27 +187,24 @@ opts("ls",[["f","Fácil"],["i","Intermediário"],["d","Difícil"]],v=>lvl=v);
 
 /* Jogo */
 const val=d=>Q[grade][lvl][d.q][3]*10*ML();
-function start(){ph=1;score=0;lives=5;go("s-game");phase();onStart()}
+function start(){ph=1;score=0;lives=5;qp=null;go("s-game");phase();onStart()}
 function phase(){
  NF=10;TH=THEMES[(ph-1)%THEMES.length];
  let sl=[];for(let f=1;f<NF;f++)[120,240,360].forEach(x=>sl.push({f,x}));
- doors=shuf([1,2,3,4,5,6,7,8,9]).slice(0,CN[ph]).map(f=>{const s=shuf(sl.filter(s=>s.f==f))[0];s.red=1;return{f,x:s.x,z:ZN(f),open:0}}).sort((a,b)=>b.f-a.f);
- {const L=Q[grade][lvl].length;doors.forEach((d,i)=>d.q=Math.floor(i*L/doors.length))}
- decor=sl.filter(s=>!s.red).map(s=>({f:s.f,x:s.x,open:0}));
- obs=[];lev=[];
- for(let f=1;f<NF;f++){const g=shuf([180,300]);
-  if(f%2||ph>2){const x=g.pop(),o={f,x,t:1,open:0};obs.push(o);lev.push({f,x:x<240?150:330,o})}
-  g.slice(0,f<4?1:2).forEach(x=>{const k=Math.random()<.5?0:1;obs.push({f,x,t:0,k,h:[18,24][k]})})}
+ doors=shuf([1,2,3,4,5,6,7,8,9]).slice(0,CN[ph]).map(f=>{const s=shuf(sl.filter(s=>s.f==f))[0];s.red=1;return{f,x:s.x,z:ZN(f),open:0}});
+ doors.forEach(d=>d.q=nextQ());decor=sl.filter(s=>!s.red).map(s=>({f:s.f,x:s.x,open:0,fl:0}));
+ obs=[];lev=[];stairs=[];for(let f=0;f<NF-1;f++)[180,300].forEach((x,j)=>stairs.push({f,x,d:(f+j)%2?1:-1}));
  const qf=shuf([1,2,3,4,5,6,7,8,9]).slice(0,3);
- gifts=[];for(let f=1;f<NF;f++){const bad=[120,240,360,...obs.filter(o=>o.f==f).map(o=>o.x),...lev.filter(l=>l.f==f).map(l=>l.x)],fr=shuf([90,150,210,270,330,390]).filter(x=>bad.every(b=>Math.abs(b-x)>=24));gifts.push({f,x:fr[0],k:1,done:0});if(qf.includes(f))gifts.push({f,x:fr[1],k:0,done:0})}
- mo={x:240,ready:0,on:0};
+ gifts=[];for(let f=1;f<NF;f++){const fr=shuf([90,145,213,266,335,388]);gifts.push({f,x:fr[0],k:1,done:0});if(qf.includes(f))gifts.push({f,x:fr[1],k:0,done:0})}
+ mo={x:240,ready:0,on:0};ens=[];bul=[];fxs=[];spt=-120;SPT=Math.max(150,430-ph*45-(lvl=='d'?70:0));MAXE=Math.min(7,2+ph+(lvl=='d'?1:0));
  sp=Math.min(4,2.2+ph*.5)+(lvl=='d'?.5:0);cabs=[{x:55,y:FY(0),t:1,d:1,w:30,f:0},{x:425,y:FY(NF-1),t:NF-2,d:-1,w:150,f:NF-1}];
- p={x:240,fl:NF-1,c:-1,y:FY(NF-1),jy:0,vy:0,vx:0,d:1,w:0,mv:0,inv:0,fall:0,ride:0,vf:0,fx:0};cam=Math.max(0,Math.min(WH-H,p.y-380));hud()}
+ const tp=decor.filter(d=>d.f==NF-1),sd=tp[Math.random()*tp.length|0];sd.fl=70;
+ p={x:sd.x,fl:NF-1,c:-1,y:FY(NF-1),jy:0,vy:0,vx:0,d:1,w:0,mv:0,inv:0,fall:0,ride:0,vf:0,fx:0,st:null,sp:0,cd:0};cam=Math.max(0,Math.min(WH-H,p.y-380));hud()}
 function hud(){$("h1").textContent="Fase "+ph+"/5";$("h2").textContent="⭐ "+score;$("h3").textContent="❤".repeat(Math.max(lives,0))+" 🚪"+doors.filter(d=>!d.open).length}
 function modal(h){$("mb").innerHTML=h;$("modal").classList.add("on")}
 function close(){$("modal").classList.remove("on")}
 function act(){
- if(!run||$("modal").classList.contains("on")||p.c>=0||p.fall||p.ride)return;
+ if(!run||$("modal").classList.contains("on")||p.c>=0||p.fall||p.ride||p.st)return;
  const d=doors.find(d=>!d.open&&d.f==p.fl&&Math.abs(d.x-p.x)<26);if(d)return ask(d);
  const g=gifts.find(g=>!g.done&&!g.k&&g.f==p.fl&&Math.abs(g.x-p.x)<24);if(g)return gift(g);
  if(p.fl===0&&Math.abs(p.x-mo.x)<22){if(!mo.ready)return say("Abra todas as portas vermelhas antes de pegar a motocicleta!");p.ride=1;mo.on=1;p.x=mo.x;p.y=FY(0);p.d=1;p.jy=p.vy=p.vx=0;falar("Vamos lá!");return}
@@ -217,7 +214,7 @@ function ask(d){
  modal(`<div class="mu">Porta vermelha · vale ${val(d)} pontos</div><h2>${q[0]}</h2>`+ix.map(i=>`<button class="b s w" data-i="${i}">${q[1][i]}</button>`).join(""));
  falar(q[0]);$("mb").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   const ok=+b.dataset.i==q[2];falar(ok?"Acertou! Muito bem!":"Quase! A resposta certa é: "+q[1][q[2]]);
-  if(ok){score+=val(d);d.open=1}else{lives--;d.q=(d.q+5)%Q[grade][lvl].length}
+  if(ok){score+=val(d);d.open=1}else{lives--;d.q=nextQ()}
   modal(`<h2>${ok?"✅ Acertou! Porta aberta!":"❌ Não foi dessa vez"}</h2><p>${ok?"+"+val(d)+" pontos":"Resposta certa: <b>"+q[1][q[2]]+"</b>. Você perdeu 1 ❤. A porta trocou de pergunta."}</p><button class="b" id="nx">Continuar</button>`);
   $("nx").onclick=after;hud();push(0)})}
 function after(){
@@ -225,7 +222,7 @@ function after(){
  if(doors.every(d=>d.open)&&!mo.ready){mo.ready=1;say("Todas as portas abertas! Desça ao térreo e pegue a motocicleta 🏍️");falar("Todas as portas abertas! Desça ao térreo e pegue a motocicleta!")}}
 function fimFase(){
  if(ph>=NPH)return fim(1);falar("Fase concluída! Muito bem!");
- modal(`<h2>🎉 Fase ${ph} concluída!</h2><p>Você recuperou 1 ❤ (máximo 5). A próxima fase tem outra cor, mais portas vermelhas, mais portões e elevadores mais rápidos.</p><button class="b" id="nx">Fase ${ph+1} ▶</button>`);
+ modal(`<h2>🎉 Fase ${ph} concluída!</h2><p>Você recuperou 1 ❤ (máximo 5). A próxima fase tem outra cor, mais portas vermelhas, mais inimigos e elevadores mais rápidos.</p><button class="b" id="nx">Fase ${ph+1} ▶</button>`);
  $("nx").onclick=()=>{ph++;lives=Math.min(5,lives+1);close();phase();window.push&&push(0)}}
 function fim(w){
  run=0;const bonus=w?lives*20:0;score+=bonus;let best=score;
@@ -243,10 +240,13 @@ function upd(){
    c.t=Math.max(0,Math.min(mx,Math.round((FY(0)-c.y)/85)));c.w=40;return}
   if(c.w>0){c.w--;return}const ty=FY(c.t),dd=ty-c.y;
   if(Math.abs(dd)<=sp){c.y=ty;c.f=c.t;c.w=45;c.t+=c.d;if(c.t>NF-1||c.t<0){c.d=-c.d;c.t+=2*c.d}}else{c.y+=Math.sign(dd)*sp;c.f=-1}});
+ if(!p.ride)updE();
  if(p.ride){p.x+=4.2;mo.x=p.x;p.w++;if(p.x>W+60){p.ride=0;mo.on=0;fimFase()}return}
  if(p.fall){p.vf+=.55;p.y+=p.vf;p.x=p.fx;p.jy=p.vy=p.vx=0;
   for(let i=0;i<cabs.length;i++){const c=cabs[i];if(c.x===p.fx&&Math.abs(p.y-c.y)<=Math.max(8,p.vf+3)){p.fall=0;p.c=i;p.y=c.y;return}}
   if(p.y>=FY(0)){p.y=FY(0);p.fl=0;p.fall=0}return}
+ if(p.st){const s=p.st,v=(K.pu-K.pd)*.016;p.sp=Math.max(0,Math.min(1,p.sp+v));p.y=FY(s.f)-p.sp*85;p.x=s.x-s.d*20+s.d*40*p.sp;p.jy=p.vy=p.vx=0;p.mv=v!=0;if(v)p.w++;
+  if(p.sp>=1){p.fl=s.f+1;p.x=s.x+s.d*20;p.y=FY(p.fl);p.st=null}else if(p.sp<=0){p.fl=s.f;p.x=s.x-s.d*20;p.y=FY(p.fl);p.st=null}return}
  const dx=(K.r-K.l)*2.3;p.mv=dx!=0;if(dx)p.d=dx>0?1:-1;if(p.mv)p.w++;
  if(p.c>=0){const c=cabs[p.c];p.y=c.y;p.jy=p.vy=p.vx=0;p.x+=dx;
   if(Math.abs(p.x-c.x)>20){if(c.f>=0){p.fl=c.f;p.c=-1;p.y=FY(p.fl)}else p.x=c.x+Math.sign(p.x-c.x)*20}}
@@ -254,8 +254,11 @@ function upd(){
   
   cabs.forEach(c=>{if(c.f!==p.fl&&Math.abs(nx-c.x)<22&&Math.abs(nx-c.x)<Math.abs(p.x-c.x))nx=p.x});
   obs.forEach(o=>{if(o.f!==p.fl||!o.t||o.open)return;const dd=Math.abs(nx-o.x);if(dd<10&&dd<Math.abs(p.x-o.x)&&(o.t||p.jy>-20))nx=p.x});
-  if(air&&nx===p.x)p.vx=0;p.x=nx;p.y=FY(p.fl);{const L=(K.pgu&&K.hm)||K.jl||(K.au&&K.l),R=(K.pgd&&K.en)||K.jr||(K.au&&K.r);if((L||R)&&!p.jy&&!p.vy){p.vy=-6.2;p.vx=L?-3.4:3.4;p.d=L?-1:1}}if(p.vy||p.jy){p.vy+=.45;p.jy+=p.vy;if(p.jy>=0){p.jy=0;p.vy=0;p.vx=0}}
-  if(p.inv>0)p.inv--;else obs.forEach(o=>{if(!o.t&&o.f===p.fl&&Math.abs(p.x-o.x)<9&&p.jy>-(o.h-3))hurt(o)});gifts.forEach(g=>{if(!g.done&&g.k&&g.f===p.fl&&Math.abs(g.x-p.x)<14&&p.jy>-30){g.done=1;const sv=10*ML();score+=sv;hud();say("Presente: +"+sv+" pontos!");window.push&&push(0)}});
+  if(air&&nx===p.x)p.vx=0;p.x=nx;p.y=FY(p.fl);
+  if(!p.jy&&!p.vy){if(K.pu&&!K.hm&&!K.jl){const s=stairs.find(s=>s.f===p.fl&&Math.abs(p.x-(s.x-s.d*20))<10);if(s){p.st=s;p.sp=0;p.x=s.x-s.d*20;return}}
+   if(K.pd&&!K.en&&!K.jr){const s=stairs.find(s=>s.f===p.fl-1&&Math.abs(p.x-(s.x+s.d*20))<10);if(s){p.st=s;p.sp=1;p.x=s.x+s.d*20;return}}}
+  {const L=(K.pgu&&K.hm)||K.jl,R=(K.pgd&&K.en)||K.jr;if((L||R)&&!p.jy&&!p.vy){p.vy=-6.2;p.vx=L?-3.4:3.4;p.d=L?-1:1}}if(p.vy||p.jy){p.vy+=.45;p.jy+=p.vy;if(p.jy>=0){p.jy=0;p.vy=0;p.vx=0}}
+  gifts.forEach(g=>{if(!g.done&&g.k&&g.f===p.fl&&Math.abs(g.x-p.x)<14&&p.jy>-30){g.done=1;const sv=10*ML();score+=sv;hud();say("Presente: +"+sv+" pontos!");window.push&&push(0)}});
   cabs.forEach((c,i)=>{if(c.f===p.fl&&Math.abs(p.x-c.x)<12)p.c=i})}}
 
 const cx=$("cv").getContext("2d");
@@ -264,22 +267,24 @@ function draw(){
  cx.fillStyle=TH.bg;cx.fillRect(0,0,W,H);cam+=(Math.max(0,Math.min(WH-H,p.y-380))-cam)*.12;cx.save();cx.translate(0,-cam);cx.fillStyle=TH.wall;cx.fillRect(0,FY(NF-1)-60,W,FY(0)-FY(NF-1)+68);
  for(let f=0;f<NF;f++){cx.fillStyle=TH.fl;cx.fillRect(0,FY(f),W,6);cx.fillStyle="#fff6";cx.font="11px system-ui";cx.textAlign="left";cx.fillText(f?"Andar "+(f+1):"Térreo",4,FY(f)+18)}
  cabs.forEach(c=>{cx.fillStyle=TH.sh;cx.fillRect(c.x-22,FY(NF-1)-52,44,FY(0)-FY(NF-1)+60)});
- decor.forEach(d=>door(d.x,d.f,"#3a7bd5",""));
+ decor.forEach(d=>door(d.x,d.f,d.fl>0?"#cfe6ff":"#3a7bd5",""));
  doors.forEach(d=>{if(d.open){door(d.x,d.f,"#1f7a4d","✔");}else{door(d.x,d.f,"#d62828","+"+val(d));
   if(p.c<0&&d.f==p.fl&&Math.abs(d.x-p.x)<26){cx.strokeStyle="#ffd166";cx.lineWidth=3;cx.strokeRect(d.x-14,FY(d.f)-45,28,46)}}});
  obs.forEach(o=>{const y=FY(o.f);if(o.t){cx.fillStyle=o.open?"#f4a26144":"#f4a261";for(let k=-6;k<=6;k+=4)cx.fillRect(o.x+k-1,y-(o.open?6:34),2.5,o.open?6:34);if(!o.open)cx.fillRect(o.x-8,y-26,16,3)}else if(o.k){cx.fillStyle="#2e9e4f";cx.fillRect(o.x-4,y-24,8,24);cx.fillRect(o.x-11,y-16,7,4);cx.fillRect(o.x-11,y-20,4,8);cx.fillRect(o.x+4,y-14,7,4);cx.fillRect(o.x+7,y-18,4,8);cx.fillStyle="#fff";for(const q of[[-6,-20],[2,-12],[-2,-6],[3,-20]])cx.fillRect(o.x+q[0],y+q[1],1.5,3)}
 else{cx.fillStyle="#8b5a2b";cx.fillRect(o.x-10,y-18,20,18);cx.strokeStyle="#5c3a17";cx.strokeRect(o.x-10,y-18,20,18);cx.fillStyle="#fffa";cx.font="10px system-ui";cx.textAlign="center";cx.fillText("↑",o.x,y-6)}});
 lev.forEach(l=>{const y=FY(l.f);cx.fillStyle="#555";cx.fillRect(l.x-4,y-6,8,6);cx.strokeStyle=l.o.open?"#2ecc71":"#e74c3c";cx.lineWidth=3;cx.beginPath();cx.moveTo(l.x,y-6);cx.lineTo(l.x+(l.o.open?8:-8),y-20);cx.stroke()});
+stairs.forEach(s=>{const x0=s.x-s.d*20,x1=s.x+s.d*20,y0=FY(s.f),y1=FY(s.f+1);cx.strokeStyle="#c9d1d9";cx.lineWidth=2;cx.beginPath();cx.moveTo(x0-6,y0);cx.lineTo(x1-6,y1);cx.moveTo(x0+6,y0);cx.lineTo(x1+6,y1);for(let k=1;k<9;k++){const t=k/9,xx=x0+(x1-x0)*t,yy=y0+(y1-y0)*t;cx.moveTo(xx-6,yy);cx.lineTo(xx+6,yy)}cx.stroke()});
 gifts.forEach(g=>{if(g.done)return;const y=FY(g.f);cx.font="20px serif";cx.textAlign="center";cx.fillText(g.k?"⭐":"🎁",g.x,y-3);if(!g.k){cx.fillStyle="#fff";cx.font="bold 11px system-ui";cx.fillText("?",g.x,y-26)}});
 if(!mo.on){moto(mo.x,FY(0),0);if(mo.ready){cx.fillStyle="#ffd166";cx.font="bold 12px system-ui";cx.textAlign="center";cx.fillText("▼ pegar",mo.x,FY(0)-50+Math.sin(Date.now()/200)*3)}}
 cabs.forEach(c=>{cx.fillStyle="#f4a26144";cx.fillRect(c.x-20,c.y-48,40,48);cx.strokeStyle="#f4a261";cx.lineWidth=2;cx.strokeRect(c.x-20,c.y-48,40,54);cx.fillStyle="#f4a261";cx.fillRect(c.x-20,c.y,40,5)});
- if(mo.on)moto(p.x,FY(0),1);else{cx.globalAlpha=p.inv>0&&(p.inv>>2)%2?.35:1;man(p.x,p.y+p.jy,av,p.w,p.d,p.mv&&!p.jy);cx.globalAlpha=1}cx.restore()}
+ ens.forEach(e=>man(e.x,e.y,0,e.w,e.d,e.mv,e.h,"#2b2b2b"));bul.forEach(b=>{cx.fillStyle=b.o?"#ffd166":"#ff4d4d";cx.fillRect(b.x-4,b.y-1.5,8,3)});fxs.forEach(f=>{cx.font="22px serif";cx.textAlign="center";cx.fillText("💥",f.x,f.y)});
+if(mo.on)moto(p.x,FY(0),1);else{cx.globalAlpha=p.inv>0&&(p.inv>>2)%2?.35:1;man(p.x,p.y+p.jy,av,p.w,p.d,p.mv&&!p.jy);cx.globalAlpha=1}cx.restore()}
 const SH=["#e63946","#2a9d8f","#f4a261","#6a4c93","#1d6fe0","#e9c46a","#ef476f","#06a77d"];
-function man(x,y,i,t,d,mv){const s=mv?Math.sin(t/2.5)*5:0,c=cx;c.lineCap="round";
+function man(x,y,i,t,d,mv,hd,sh){const s=mv?Math.sin(t/2.5)*5:0,c=cx;c.lineCap="round";
  for(const k of[-1,1]){const a=k*s;c.strokeStyle="#2b3a55";c.lineWidth=4.5;c.beginPath();c.moveTo(x+k*3,y-15);c.lineTo(x+k*3+a,y-3);c.stroke();c.fillStyle="#111";c.beginPath();c.ellipse(x+k*3+a+2*d,y-1.5,5,2.6,0,0,6.3);c.fill()}
- c.fillStyle=SH[i];c.fillRect(x-7,y-31,14,17);
- for(const k of[-1,1]){const a=-k*s*.9;c.strokeStyle=SH[i];c.lineWidth=4;c.beginPath();c.moveTo(x+k*7,y-29);c.lineTo(x+k*8+a,y-17);c.stroke();c.fillStyle="#f0b894";c.beginPath();c.arc(x+k*8+a,y-15,3,0,6.3);c.fill()}
- c.font="22px serif";c.textAlign="center";c.fillText(AV[i],x,y-31)}
+ c.fillStyle=sh||SH[i];c.fillRect(x-7,y-31,14,17);
+ for(const k of[-1,1]){const a=-k*s*.9;c.strokeStyle=sh||SH[i];c.lineWidth=4;c.beginPath();c.moveTo(x+k*7,y-29);c.lineTo(x+k*8+a,y-17);c.stroke();c.fillStyle="#f0b894";c.beginPath();c.arc(x+k*8+a,y-15,3,0,6.3);c.fill()}
+ c.fillStyle="#222";c.fillRect(d>0?x+8:x-17,y-19,9,3);c.font="22px serif";c.textAlign="center";c.fillText(hd||AV[i],x,y-31)}
 let tt;function say(t){$("tt").textContent=t;clearTimeout(tt);tt=setTimeout(()=>$("tt").textContent="",2600)}
 function falar(t,f){if((!vozOn&&!f)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g," ").replace(/\p{Extended_Pictographic}|\uFE0F/gu,"")),vs=vozes(),v=vs[Math.max(vi,0)];u.lang="pt-BR";if(v)u.voice=v;u.pitch=TOM[tom][1];u.rate=TOM[tom][2];speechSynthesis.speak(u)}catch(e){}}
 const TOM=[["criança",1.7,1.05],["bem aguda",2,1.1],["normal",1,.95]],MS=/antonio|daniel|ricardo|felipe|luciano|male|masc/i;let tom=0,vi=-1;
@@ -299,6 +304,29 @@ function moto(x,y,r){const c=cx;c.fillStyle="#222";[-16,16].forEach(k=>{c.beginP
  c.fillStyle="#d62828";c.fillRect(x-14,y-22,26,8);c.fillStyle="#555";c.fillRect(x-20,y-20,8,3);c.fillStyle="#ffd166";c.fillRect(x+12,y-24,5,4);
  c.strokeStyle="#aaa";c.lineWidth=2.5;c.beginPath();c.moveTo(x+12,y-22);c.lineTo(x+16,y-30);c.lineTo(x+22,y-30);c.stroke();
  if(r){c.fillStyle=SH[av];c.fillRect(x-8,y-42,12,18);c.strokeStyle=SH[av];c.lineWidth=4;c.beginPath();c.moveTo(x+2,y-38);c.lineTo(x+18,y-30);c.stroke();c.fillStyle="#f0b894";c.beginPath();c.arc(x+19,y-29,3,0,6.3);c.fill();c.font="22px serif";c.textAlign="center";c.fillText(AV[av],x,y-43)}}
+const nextQ=()=>{if(!qp||!qp.length)qp=shuf([...Array(Q[grade][lvl].length).keys()]);return qp.pop()};
+function dano(){lives--;p.inv=100;hud();say("Você foi atingido! -1 ❤");falar("Ai!");window.push&&push(0);if(lives<=0)fim(0)}
+function spawnE(){const pf=Math.round((FY(0)-p.y)/85),c=decor.filter(d=>Math.abs(d.f-pf)<=3&&(d.f!=pf||Math.abs(d.x-p.x)>120)),a=c.length?c:decor,d=a[Math.random()*a.length|0];
+ d.fl=40;ens.push({x:d.x,f:d.f,y:FY(d.f),st:null,sd:0,sp:0,d:-1,w:0,mv:0,cd:60+(Math.random()*60|0),h:["🥷","🤖","👺","💀"][Math.random()*4|0]})}
+function updE(){
+ const pf=Math.max(0,Math.min(NF-1,Math.round((FY(0)-p.y)/85)));
+ if(p.inv>0)p.inv--;if(p.cd>0)p.cd--;
+ if(K.fire&&p.cd<=0&&!p.fall&&bul.filter(b=>b.o).length<5){bul.push({x:p.x+p.d*10,y:p.y+p.jy-22,vx:p.d*6,o:1});p.cd=15}
+ decor.forEach(d=>{if(d.fl>0)d.fl--});fxs=fxs.filter(f=>--f.t>0);
+ if(++spt>=SPT&&ens.length<MAXE){spt=0;spawnE()}
+ ens.forEach(e=>{e.mv=0;
+  if(e.st){const s=e.st;e.sp+=e.sd/70;e.y=FY(s.f)-e.sp*85;e.x=s.x-s.d*20+s.d*40*e.sp;e.mv=1;e.w++;
+   if(e.sp>=1){e.f=s.f+1;e.x=s.x+s.d*20;e.y=FY(e.f);e.st=null}else if(e.sp<=0){e.f=s.f;e.x=s.x-s.d*20;e.y=FY(e.f);e.st=null}return}
+  e.y=FY(e.f);
+  if(e.f==pf){const dx=p.x-e.x;e.d=dx<0?-1:1;if(Math.abs(dx)>150){e.x+=e.d*1.1;e.mv=1;e.w++}
+   if(--e.cd<=0&&Math.abs(dx)<320){bul.push({x:e.x+e.d*10,y:e.y-22,vx:e.d*3.6,o:0});e.cd=80+(Math.random()*70|0)}}
+  else{const up=pf>e.f,ss=stairs.filter(s=>s.f==(up?e.f:e.f-1)).map(s=>({s,x:up?s.x-s.d*20:s.x+s.d*20})).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
+   if(ss){const dx=ss.x-e.x;if(Math.abs(dx)<3){e.st=ss.s;e.sd=up?1:-1;e.sp=up?0:1}else{e.d=dx<0?-1:1;e.x+=e.d*1.1;e.mv=1;e.w++}}}
+  e.x=Math.max(90,Math.min(390,e.x))});
+ bul=bul.filter(b=>{b.x+=b.vx;if(b.x<-10||b.x>W+10)return false;
+  if(b.o){const e=ens.find(e=>Math.abs(b.x-e.x)<10&&Math.abs(b.y-(e.y-22))<16);if(e){ens.splice(ens.indexOf(e),1);const v=20*ML();score+=v;fxs.push({x:e.x,y:e.y-22,t:18});hud();say("Inimigo derrotado! +"+v+" pontos");window.push&&push(0);return false}}
+  else if(p.inv<=0&&!p.ride&&Math.abs(b.x-p.x)<9&&Math.abs(b.y-(p.y+p.jy-22))<18){dano();return false}
+  return true})}
 function loop(){if(run){upd();draw();$("h2").textContent="⭐ "+score;$("h1").textContent="Fase "+ph+"/"+NPH+" ("+TH.n+") · "+(a=>a>0?"Andar "+(a+1):"Térreo")(Math.round((WH-30-p.y)/85))}requestAnimationFrame(loop)}loop();
 
 /* ===== Online (Appwrite): placar da sala e partida ao vivo ===== */
@@ -344,8 +372,8 @@ conn();flush();
 
 /* Controles */
 const hold=(id,k)=>{const e=$(id),s=v=>ev=>{ev.preventDefault();[].concat(k).forEach(x=>K[x]=v)};e.onpointerdown=s(1);e.onpointerup=e.onpointerleave=e.onpointercancel=s(0)};
-hold("bl","l");hold("br","r");hold("bpu","pu");hold("bpd","pd");hold("bjl",["pgu","hm"]);hold("bjr",["pgd","en"]);$("ba").onpointerdown=e=>{e.preventDefault();act()};
-const KM={PageUp:["pgu","pu"],PageDown:["pgd","pd"],ArrowUp:["pu","au"],z:["jl"],Z:["jl"],x:["jr"],X:["jr"],ArrowDown:["pd"],Home:["hm"],End:["en"],ArrowLeft:["l"],ArrowRight:["r"]};
+hold("bl","l");hold("br","r");hold("bfi","fire");hold("bpu","pu");hold("bpd","pd");hold("bjl",["pgu","hm"]);hold("bjr",["pgd","en"]);$("ba").onpointerdown=e=>{e.preventDefault();act()};
+const KM={PageUp:["pgu","pu"],PageDown:["pgd","pd"],ArrowUp:["pu","au"],f:["fire"],F:["fire"],z:["jl"],Z:["jl"],x:["jr"],X:["jr"],ArrowDown:["pd"],Home:["hm"],End:["en"],ArrowLeft:["l"],ArrowRight:["r"]};
 addEventListener("keydown",e=>{if(e.key=="Escape"&&($("s-jp").classList.contains("on")||$("s-menu").classList.contains("on")))go("s-sel");(KM[e.key]||KM[e.code]||[]).forEach(k=>K[k]=1);if((KM[e.key]||KM[e.code])&&run)e.preventDefault();if([" ","Enter","e"].includes(e.key)&&run&&!e.repeat){e.preventDefault();act()}});
 addEventListener("keyup",e=>{(KM[e.key]||KM[e.code]||[]).forEach(k=>K[k]=0)});
 addEventListener("blur",()=>Object.keys(K).forEach(k=>K[k]=0));
