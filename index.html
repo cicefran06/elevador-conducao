@@ -174,7 +174,7 @@ const S=[
 ["🔌 Fio elétrico e circuito","O fio tem <b>metal por dentro</b> (conduz a corrente) e <b>plástico por fora</b> (isola e evita choques). Num circuito com pilha, lâmpada e fios, se o material testado for condutor, a lâmpada acende."],
 ["➡️ Como o calor se propaga","<b>Condução</b>: nos sólidos, por contato entre as partículas (colher na panela).<br><b>Convecção</b>: nos líquidos e gases; o quente sobe e o frio desce.<br><b>Radiação</b>: por ondas, até no vácuo (o calor do Sol). Cores escuras absorvem mais radiação; claras refletem mais."],
 ["🧴 Garrafa térmica e coletor solar","<b>Garrafa térmica</b>: parede dupla com vácuo (corta condução e convecção), espelhada (reflete radiação) e tampa vedada.<br><b>Coletor solar</b>: placa escura absorve a radiação do Sol; a água esquenta e sobe por convecção até o reservatório."],
-["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. Como no jogo original, você começa no andar mais alto e precisa descer até o térreo, onde só existe a <b>motocicleta</b> 🏍️. No caminho, abra as portas vermelhas (no máximo uma por andar): a cada fase aparecem mais portas, de 5 até 9. Com todas abertas, chegue ao térreo, suba na moto e siga para a próxima fase. Alguns andares têm um 🎁 com pergunta de verdadeiro ou falso (botão Usar), e todos têm uma ⭐ que dá pontos só de encostar. Cuidado: <b>caixotes</b> e <b>cactos</b> tiram 1 ❤, e o <b>vão do elevador</b> sem cabine também. Dentro do elevador, PgUp sobe e PgDn desce. Pule com o pulo lateral: PgUp+Home para a esquerda e PgDn+End para a direita; se o teclado não registrar as duas teclas juntas, use Z (esquerda) e X (direita) ou ↑ com ← ou → (no celular, botões Pular). Portões laranja abrem com a alavanca 🔧. No nível difícil, as perguntas valem mais e os elevadores andam mais rápido. Você tem 3 ❤: errar pergunta, bater em obstáculo ou cair tira um. Perdeu os 3, fim de jogo!"]];
+["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. Como no jogo original, você começa no andar mais alto e precisa descer até o térreo, onde só existe a <b>motocicleta</b> 🏍️. No caminho, abra as portas vermelhas (no máximo uma por andar): a cada fase aparecem mais portas, de 5 até 9. Com todas abertas, chegue ao térreo, suba na moto e siga para a próxima fase. Alguns andares têm um 🎁 com pergunta de verdadeiro ou falso (botão Usar), e todos têm uma ⭐ que dá pontos só de encostar. Cuidado: <b>caixotes</b> e <b>cactos</b> tiram 1 ❤. O vão do elevador sem cabine fica bloqueado: espere a cabine chegar. Dentro do elevador, PgUp sobe e PgDn desce. Pule com o pulo lateral: PgUp+Home para a esquerda e PgDn+End para a direita; se o teclado não registrar as duas teclas juntas, use Z (esquerda) e X (direita) ou ↑ com ← ou → (no celular, botões Pular). Portões laranja abrem com a alavanca 🔧. No nível difícil, as perguntas valem mais e os elevadores andam mais rápido. Você tem 5 ❤: errar pergunta ou bater em obstáculo tira um. Perdeu os 5, fim de jogo!"]];
 let si=0;
 function sl(d,mv){si=mv?si+d:0;if(si<0)si=0;if(si>=S.length){go("s-sel");return}$("jt").innerHTML=S[si][0];$("jx").innerHTML=S[si][1];$("jn").textContent=(si+1)+" de "+S.length;falar(S[si][0]+". "+S[si][1])}
 function go(id){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id==id));try{speechSynthesis.cancel()}catch(e){}run=id=="s-game";if(id=="s-menu")stopW()}
@@ -187,7 +187,7 @@ opts("ls",[["f","Fácil"],["i","Intermediário"],["d","Difícil"]],v=>lvl=v);
 
 /* Jogo */
 const val=d=>Q[grade][lvl][d.q][3]*10*ML();
-function start(){ph=1;score=0;lives=3;go("s-game");phase();onStart()}
+function start(){ph=1;score=0;lives=5;go("s-game");phase();onStart()}
 function phase(){
  NF=10;TH=THEMES[(ph-1)%THEMES.length];
  let sl=[];for(let f=1;f<NF;f++)[120,240,360].forEach(x=>sl.push({f,x}));
@@ -225,8 +225,8 @@ function after(){
  if(doors.every(d=>d.open)&&!mo.ready){mo.ready=1;say("Todas as portas abertas! Desça ao térreo e pegue a motocicleta 🏍️");falar("Todas as portas abertas! Desça ao térreo e pegue a motocicleta!")}}
 function fimFase(){
  if(ph>=NPH)return fim(1);falar("Fase concluída! Muito bem!");
- modal(`<h2>🎉 Fase ${ph} concluída!</h2><p>Você recuperou 1 ❤ (máximo 3). A próxima fase tem outra cor, mais portas vermelhas, mais portões e elevadores mais rápidos.</p><button class="b" id="nx">Fase ${ph+1} ▶</button>`);
- $("nx").onclick=()=>{ph++;lives=Math.min(3,lives+1);close();phase();window.push&&push(0)}}
+ modal(`<h2>🎉 Fase ${ph} concluída!</h2><p>Você recuperou 1 ❤ (máximo 5). A próxima fase tem outra cor, mais portas vermelhas, mais portões e elevadores mais rápidos.</p><button class="b" id="nx">Fase ${ph+1} ▶</button>`);
+ $("nx").onclick=()=>{ph++;lives=Math.min(5,lives+1);close();phase();window.push&&push(0)}}
 function fim(w){
  run=0;const bonus=w?lives*20:0;score+=bonus;let best=score;
  try{best=Math.max(score,+localStorage.getItem("et_best")||0);localStorage.setItem("et_best",best)}catch(e){}
@@ -250,12 +250,13 @@ function upd(){
  const dx=(K.r-K.l)*2.3;p.mv=dx!=0;if(dx)p.d=dx>0?1:-1;if(p.mv)p.w++;
  if(p.c>=0){const c=cabs[p.c];p.y=c.y;p.jy=p.vy=p.vx=0;p.x+=dx;
   if(Math.abs(p.x-c.x)>20){if(c.f>=0){p.fl=c.f;p.c=-1;p.y=FY(p.fl)}else p.x=c.x+Math.sign(p.x-c.x)*20}}
- else{const air=p.jy||p.vy;let nx=Math.max(16,Math.min(W-16,p.x+(air?p.vx:dx)));
+ else{cabs.forEach(c=>{if(c.f!==p.fl&&Math.abs(p.x-c.x)<16&&!p.jy&&!p.vy)p.x=c.x+(p.x<c.x?-1:1)*22});const air=p.jy||p.vy;let nx=Math.max(16,Math.min(W-16,p.x+(air?p.vx:dx)));
   
+  cabs.forEach(c=>{if(c.f!==p.fl&&Math.abs(nx-c.x)<22&&Math.abs(nx-c.x)<Math.abs(p.x-c.x))nx=p.x});
   obs.forEach(o=>{if(o.f!==p.fl||!o.t||o.open)return;const dd=Math.abs(nx-o.x);if(dd<10&&dd<Math.abs(p.x-o.x)&&(o.t||p.jy>-20))nx=p.x});
   if(air&&nx===p.x)p.vx=0;p.x=nx;p.y=FY(p.fl);{const L=(K.pgu&&K.hm)||K.jl||(K.au&&K.l),R=(K.pgd&&K.en)||K.jr||(K.au&&K.r);if((L||R)&&!p.jy&&!p.vy){p.vy=-6.2;p.vx=L?-3.4:3.4;p.d=L?-1:1}}if(p.vy||p.jy){p.vy+=.45;p.jy+=p.vy;if(p.jy>=0){p.jy=0;p.vy=0;p.vx=0}}
   if(p.inv>0)p.inv--;else obs.forEach(o=>{if(!o.t&&o.f===p.fl&&Math.abs(p.x-o.x)<9&&p.jy>-(o.h-3))hurt(o)});gifts.forEach(g=>{if(!g.done&&g.k&&g.f===p.fl&&Math.abs(g.x-p.x)<14&&p.jy>-30){g.done=1;const sv=10*ML();score+=sv;hud();say("Presente: +"+sv+" pontos!");window.push&&push(0)}});
-  cabs.forEach((c,i)=>{if(c.f===p.fl&&Math.abs(p.x-c.x)<12)p.c=i;else if(p.c<0&&!p.jy&&!p.vy&&p.fl>0&&c.f!==p.fl&&Math.abs(p.x-c.x)<16)startFall(c)})}}
+  cabs.forEach((c,i)=>{if(c.f===p.fl&&Math.abs(p.x-c.x)<12)p.c=i})}}
 
 const cx=$("cv").getContext("2d");
 function door(x,f,col,txt){cx.fillStyle=col;cx.fillRect(x-13,FY(f)-44,26,44);cx.fillStyle="#fff";cx.font="bold 11px system-ui";cx.textAlign="center";if(txt)cx.fillText(txt,x,FY(f)-28)}
