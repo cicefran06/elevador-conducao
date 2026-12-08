@@ -36,15 +36,16 @@ canvas{display:block;margin:0 auto;border-radius:12px;width:min(100%,calc(60vh*4
 <section class="scr on" id="s-menu">
 <h1>🚀 Missão Matemática</h1>
 <p class="mu">Jogo de matemática (BNCC) do 4º ao 9º ano: fases 1 a 3 no prédio e fases 4 a 6 no espaço. Funciona offline: salve esta página no aparelho.</p>
-<div class="card"><h2>Seu nome</h2><input id="nm" maxlength="14" placeholder="Digite seu nome"><h2>Sala (opcional)</h2><input id="sa" maxlength="6" placeholder="Código da sala, ex.: TURMA1" style="text-transform:uppercase"><p class="mu" id="st"></p>
+<div class="card"><h2>Seu nome</h2><input id="nm" maxlength="14" placeholder="Digite seu nome"><p class="mu" id="st"></p>
 <h2>Escolha seu avatar</h2><div class="av" id="avs"></div></div>
+<div class="card" id="lmw" style="display:none"><h2>🏆 Placar ao vivo</h2><div id="lm"></div></div>
 <button class="b" style="width:100%" onclick="go('s-sel')">Escolher ano e nível ▶</button>
 </section>
 
 
 <section class="scr" id="s-sel">
 <h1>Hora de jogar!</h1>
-<div class="card"><h2>Ano</h2><div class="row" id="gs"></div><h2>Nível</h2><div class="row" id="ls"></div><h2>Começar pela fase</h2><div class="row" id="ps"></div></div>
+<div class="card"><h2>Ano</h2><div class="row" id="gs"></div><h2>Nível</h2><div class="row" id="ls"></div></div>
 <div class="row"><button class="b" onclick="start()">Jogar ▶</button></div>
 </section>
 
@@ -53,7 +54,7 @@ canvas{display:block;margin:0 auto;border-radius:12px;width:min(100%,calc(60vh*4
 <canvas id="cv" width="480" height="560"></canvas>
 <p class="mu" id="tt" style="text-align:center;min-height:1.5em;margin:6px 0"></p><div id="pad" oncontextmenu="return false"><div class="dp"><button class="pb" id="bpu" style="grid-area:1/2">▲</button><button class="pb" id="bl" style="grid-area:2/1">◀</button><button class="pb" id="br" style="grid-area:2/3">▶</button><button class="pb" id="bpd" style="grid-area:3/2">▼</button></div><div class="ab"><button class="pb" id="bjl">⤶<small>pular</small></button><button class="pb" id="bjr">⤷<small>pular</small></button><button class="pb" id="ba">🔧<small>usar</small></button><button class="pb fire" id="bfi">🔫<small>atirar</small></button></div></div>
 <button class="b s" style="display:block;margin:6px auto" onclick="padSet($('pad').style.display=='none')">🎮 Mostrar ou ocultar o controle virtual</button>
-<p class="mu" style="text-align:center">Teclado: ← → andam · ↑ ↓ ou PgUp/PgDn sobem e descem (escada e elevador) · Espaço atira · PgUp+Home pula à esquerda · PgDn+End pula à direita (ou Z e X) · E ou Enter usa porta, presente ou moto. Fases 4 a 6 (nave): setas movem e Espaço atira.</p>
+<p class="mu" style="text-align:center">Teclado: ← → andam · ↑ ↓ ou PgUp/PgDn sobem e descem (escada e elevador) · Espaço atira · PgUp+Home pula à esquerda · PgDn+End pula à direita (ou Z e X) · E ou Enter usa porta, presente ou moto. Fases 4 a 6 (nave): setas movem e Espaço atira. Fase 7 (tabuleiro): Espaço, Enter ou toque jogam o dado.</p>
 <div id="lvw" class="card" style="display:none"><b id="lh"></b><div id="lv"></div></div>
 </section>
 
@@ -72,7 +73,7 @@ const AW={endpoint:"https://nyc.cloud.appwrite.io/v1",project:"6b08358400394ef64
 const $=id=>document.getElementById(id),W=480,H=560,WH=900,FY=f=>WH-30-f*85;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const AV=["👦🏻","👦🏽","👦🏿","👧🏻","👧🏽","👧🏿","🧑🏻‍🦱","👩🏾‍🦱"];
-let av=0,grade="4",lvl="f",ph=1,score=0,lives=3,doors=[],decor=[],cabs=[],p={},sp=1.5,run=0,NF=10,obs=[],lev=[],cam=0,vozOn=false,gifts=[],mo={x:210},TH={},ens=[],bul=[],fxs=[],stairs=[],spt=0,qp=null,SPT=400,MAXE=3;
+let av=0,grade="4",lvl="f",ph=1,score=0,lives=3,doors=[],decor=[],cabs=[],p={},sp=1.5,run=0,NF=10,obs=[],lev=[],cam=0,vozOn=false,gifts=[],mo={x:210},TH={},ens=[],bul=[],fxs=[],stairs=[],spt=0,qp=null,SPT=400,MAXE=3,PL=5,QS=new Set();
 const K={l:0,r:0,pu:0,pd:0,pgu:0,pgd:0,hm:0,en:0,au:0,jl:0,jr:0,fire:0};
 
 /* Banco de perguntas de matemática (BNCC): [enunciado, alternativas, índice certo, dificuldade 1-5, habilidade]. Cada ano inclui as habilidades dos anos menores, nunca as dos maiores. */
@@ -118,41 +119,40 @@ const S=[
 ["🎮 Como jogar","Ande pelos andares com as setas ← →. Entre no elevador e use PgUp para subir e PgDn para descer (no celular, os botões Subir e Descer). Nas <b>portas vermelhas</b>, responda à pergunta: quanto mais difícil, mais pontos (o valor está na porta). Errou? Perde um ❤. O prédio tem 10 andares e são 6 fases, cada uma com uma cor. Você sai de uma porta azul no andar mais alto e precisa descer até o térreo, onde está a <b>motocicleta</b> 🏍️. No caminho, abra as portas vermelhas (no máximo uma por andar; a cada fase aparecem mais portas, de 5 até 9) e responda às perguntas, que mudam a cada jogo. Com todas as portas abertas, chegue ao térreo, suba na moto e siga para a próxima fase. Use as <b>escadas</b> (setas ↑ e ↓, ou ▲ e ▼ do controle no celular; para sair da escada, aperte ← ou →) e os elevadores (PgUp sobe e PgDn desce). Cuidado: <b>inimigos</b> saem das portas azuis, passeiam pelos andares e usam as escadas ao acaso, sem perseguir você, e atiram quando você aparece à frente deles no mesmo andar! Atire neles com a <b>barra de espaço</b> (no celular, o botão 🔫); cada inimigo derrotado dá pontos, e cada tiro que acerta você tira 1 ❤. Pule para desviar: PgUp+Home para a esquerda e PgDn+End para a direita; se o teclado não registrar as duas teclas juntas, use Z (esquerda) e X (direita) (no celular, botões ⤶ e ⤷). Alguns andares têm um 🎁 com pergunta de verdadeiro ou falso (tecla E ou Enter; no celular, o botão 🔧), e todos têm uma ⭐ que dá pontos só de encostar. No nível difícil, as perguntas valem mais e aparecem mais inimigos. Você tem 5 ❤. Perdeu os 5, fim de jogo!"]];
 let si=0;
 function sl(d,mv){si=mv?si+d:0;if(si<0)si=0;if(si>=S.length){go("s-sel");return}$("jt").innerHTML=S[si][0];$("jx").innerHTML=S[si][1];$("jn").textContent=(si+1)+" de "+S.length;falar(S[si][0]+". "+S[si][1])}
-function go(id){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id==id));try{speechSynthesis.cancel()}catch(e){}run=id=="s-game";if(id=="s-menu")stopW()}
+function go(id){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id==id));try{speechSynthesis.cancel()}catch(e){}run=id=="s-game";if(id=="s-menu"&&!ws)watch()}
 
 /* Menus */
 AV.forEach((a,i)=>{const b=document.createElement("button");b.className="b s"+(i?"":" on");b.textContent=a;b.onclick=()=>{av=i;[...$("avs").children].forEach((x,j)=>x.classList.toggle("on",j==i))};$("avs").appendChild(b)});
 function opts(id,list,cb){list.forEach((o,i)=>{const b=document.createElement("button");b.className="b s"+(i?"":" on");b.textContent=o[1];b.onclick=()=>{cb(o[0]);[...$(id).children].forEach((x,j)=>x.classList.toggle("on",j==i))};$(id).appendChild(b)})}
 opts("gs",[["4","4º ano"],["5","5º ano"],["6","6º ano"],["7","7º ano"],["8","8º ano"],["9","9º ano"]],v=>grade=v);
 opts("ls",[["f","Fácil"],["i","Intermediário"],["d","Difícil"]],v=>lvl=v);
-opts("ps",[["1","1 (prédio)"],["4","4 (espaço)"],["5","5"],["6","6"]],v=>sph=+v);
 
 /* Jogo */
-const val=d=>Q[grade][lvl][d.q][3]*10*ML();
-function start(){ph=sph;score=sph>1?300:0;lives=5;qp=null;go("s-game");phase();onStart()}
+const val=d=>d.q[3]*10*ML();
+function start(){ph=1;score=0;lives=5;qp=null;go("s-game");phase();onStart()}
 function bdPhase(){mode="bd";{const c=$("cv");c.width=480;c.height=560;c.style.width=""}
  NF=10;TH=THEMES[(ph-1)%THEMES.length];
  let sl=[];for(let f=1;f<NF;f++)[120,240,360].forEach(x=>sl.push({f,x}));
  doors=shuf([1,2,3,4,5,6,7,8,9]).slice(0,CN[ph]).map(f=>{const s=shuf(sl.filter(s=>s.f==f))[0];s.red=1;return{f,x:s.x,z:ZN(f),open:0}});
  doors.forEach(d=>d.q=nextQ());decor=sl.filter(s=>!s.red).map(s=>({f:s.f,x:s.x,open:0,fl:0}));
- obs=[];lev=[];stairs=[];for(let f=0;f<NF-1;f++)[180,300].forEach((x,j)=>stairs.push({f,x,d:(f+j)%2?1:-1}));
+ obs=[];lev=[];stairs=[];for(let f=4;f<NF-1;f++)[180,300].forEach((x,j)=>stairs.push({f,x,d:(f+j)%2?1:-1}));
  const qf=shuf([1,2,3,4,5,6,7,8,9]).slice(0,3);
  gifts=[];for(let f=1;f<NF;f++){const fr=shuf([90,145,213,266,335,388]);gifts.push({f,x:fr[0],k:1,done:0});if(qf.includes(f))gifts.push({f,x:fr[1],k:0,done:0})}
  mo={x:240,ready:0,on:0};ens=[];bul=[];fxs=[];spt=-120;SPT=Math.max(150,430-ph*45-(lvl=='d'?70:0));MAXE=Math.min(7,2+ph+(lvl=='d'?1:0));
  sp=Math.min(4,2.2+ph*.5)+(lvl=='d'?.5:0);cabs=[{x:55,y:FY(0),t:1,d:1,w:30,f:0},{x:425,y:FY(NF-1),t:NF-2,d:-1,w:150,f:NF-1}];
  const tp=decor.filter(d=>d.f==NF-1),sd=tp[Math.random()*tp.length|0];sd.fl=70;
- p={x:sd.x,fl:NF-1,c:-1,y:FY(NF-1),jy:0,vy:0,vx:0,d:1,w:0,mv:0,inv:0,fall:0,ride:0,vf:0,fx:0,st:null,sp:0,cd:0};cam=Math.max(0,Math.min(WH-H,p.y-380));hud()}
-function hud(){$("h1").textContent="Fase "+ph+"/5";$("h2").textContent="⭐ "+score;$("h3").textContent="❤".repeat(Math.max(lives,0))+(mode=="sp"?" 🔫"+SX.gl+" 🚀"+SX.ms:" 🚪"+doors.filter(d=>!d.open).length)}
+ p={x:sd.x,fl:NF-1,c:-1,y:FY(NF-1),jy:0,vy:0,vx:0,d:1,w:0,mv:0,inv:0,fall:0,ride:0,vf:0,fx:0,st:null,sp:0,cd:0};cam=Math.max(0,Math.min(WH-H,p.y-380));PL=lives;hud()}
+function hud(){$("h1").textContent="Fase "+ph+"/5";$("h2").textContent="⭐ "+score;$("h3").textContent="❤".repeat(Math.max(lives,0))+(mode=="bg"?" 🎲 "+BG.rolls:mode=="sp"?" 🔫"+SX.gl+" 🚀"+SX.ms:" 🚪"+doors.filter(d=>!d.open).length)}
 function modal(h){$("mb").innerHTML=h;$("modal").classList.add("on")}
 function close(){$("modal").classList.remove("on")}
-function act(){
+function act(){if(mode=="bg"){if(run)bgRoll();return}
  if(!run||$("modal").classList.contains("on")||p.c>=0||p.fall||p.ride||p.st)return;
  const d=doors.find(d=>!d.open&&d.f==p.fl&&Math.abs(d.x-p.x)<26);if(d)return ask(d);
  const g=gifts.find(g=>!g.done&&!g.k&&g.f==p.fl&&Math.abs(g.x-p.x)<24);if(g)return gift(g);
  if(p.fl===0&&Math.abs(p.x-mo.x)<22){if(!mo.ready)return say("Abra todas as portas vermelhas antes de pegar a motocicleta!");p.ride=1;mo.on=1;p.x=mo.x;p.y=FY(0);p.d=1;p.jy=p.vy=p.vx=0;falar("Vamos lá!");return}
  const l=lev.find(l=>l.f==p.fl&&Math.abs(l.x-p.x)<22);if(l)l.o.open=!l.o.open}
 function ask(d){
- const q=Q[grade][lvl][d.q],ix=shuf(q[1].map((_,i)=>i));
+ const q=d.q,ix=shuf(q[1].map((_,i)=>i));
  modal(`<div class="mu">${mode=="sp"?"🎁 Presente":"Porta vermelha"} · vale ${val(d)} pontos · ${q[4]||""}</div><h2>${q[0]}</h2>`+ix.map(i=>`<button class="b s w" data-i="${i}">${q[1][i]}</button>`).join(""));
  falar(q[0]);$("mb").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   const ok=+b.dataset.i==q[2];falar(ok?"Acertou! Muito bem!":"Quase! A resposta certa é: "+q[1][q[2]]);
@@ -163,16 +163,16 @@ function after(){
  close();if(mode=="sp"){SX.ans++;return}if(lives<=0)return fim(0);
  if(doors.every(d=>d.open)&&!mo.ready){mo.ready=1;say("Todas as portas abertas! Desça ao térreo e pegue a motocicleta 🏍️");falar("Todas as portas abertas! Desça ao térreo e pegue a motocicleta!")}}
 function fimFase(){
- if(ph>=NPH)return fim(1);falar("Fase concluída! Muito bem!");
- modal(`<h2>🎉 Fase ${ph} concluída!</h2><p>${ph==3?"Vem aí o ESPAÇO! Sua pontuação de "+score+" pontos vira "+Math.min(30,Math.floor(score/50))+" mísseis para enfrentar as naves-mãe. Você terá 5 ❤ em cada fase espacial.":ph>3?"Prepare-se: a nave-mãe da próxima fase é ainda maior! Você terá 5 ❤.":"Você recuperou 1 ❤ (máximo 5). A próxima fase tem outra cor, mais portas vermelhas, mais inimigos e elevadores mais rápidos."}</p><button class="b" id="nx">Fase ${ph+1} ▶</button>`);
- $("nx").onclick=()=>{ph++;lives=Math.min(5,lives+1);close();phase();window.push&&push(0)}}
+ const perf=lives>=PL;if(ph>=NPH)return fim(1);falar(perf?"Fase perfeita! Você ganhou vidas extras!":"Fase concluída! Muito bem!");
+ modal(`<h2>🎉 Fase ${ph} concluída!</h2><p>${perf?"✨ Fase perfeita, sem perder nenhuma vida: +2 ❤! ":""}${ph==3?"Vem aí o ESPAÇO! Sua pontuação de "+score+" pontos vira "+Math.min(30,Math.floor(score/50))+" mísseis para enfrentar as naves-mãe. Você terá no mínimo 5 ❤ em cada fase espacial.":ph==6?"Vem aí a Fase 7: o tabuleiro de Serpentes e Escadas! Jogue o dado, responda às perguntas, suba as escadas e fuja das serpentes.":ph>3?"Prepare-se: a nave-mãe da próxima fase é ainda maior! Você terá 5 ❤.":"Você recuperou 1 ❤ (máximo 5). A próxima fase tem outra cor, mais portas vermelhas, mais inimigos e elevadores mais rápidos."}</p><button class="b" id="nx">Fase ${ph+1} ▶</button>`);
+ $("nx").onclick=()=>{ph++;lives=perf?Math.min(9,lives+2):Math.min(5,lives+1);close();phase();window.push&&push(0)}}
 function fim(w){
  run=0;const bonus=w?lives*20:0;score+=bonus;let best=score;
  try{best=Math.max(score,+localStorage.getItem("et_best")||0);localStorage.setItem("et_best",best)}catch(e){}
  $("ee").textContent=w?"🏆":"😅";$("et").textContent=w?"Você venceu!":"Fim de jogo";
- $("ep").textContent=(w?"Bônus de vidas: "+bonus+". ":"")+"Pontuação final: "+score;
+ $("ep").textContent=(w?"Sua nave decolou rumo à Fase 8 (em construção). Bônus de vidas: "+bonus+". ":"")+"Pontuação final: "+score;
  $("ec").value=(($("nm").value||"Jogador")+" · "+AV[av]+" · "+grade+"º ano · "+({f:"Fácil",i:"Intermediário",d:"Difícil"}[lvl])+" · "+score+" pts");
- $("eb").textContent="Melhor pontuação neste aparelho: "+best;go("s-end");$("lt").textContent=sala?"Placar da sala "+sala:"";paint();push(1).then(load)}
+ $("eb").textContent="Melhor pontuação neste aparelho: "+best;go("s-end");$("lt").textContent="🏆 Placar geral";paint();push(1).then(load)}
 
 function upd(){
  if($("modal").classList.contains("on"))return;
@@ -192,16 +192,15 @@ function upd(){
  const dx=(K.r-K.l)*2.3;p.mv=dx!=0;if(dx)p.d=dx>0?1:-1;if(p.mv)p.w++;
  if(p.c>=0){const c=cabs[p.c];p.y=c.y;p.jy=p.vy=p.vx=0;p.x+=dx;
   if(Math.abs(p.x-c.x)>20){if(c.f>=0){p.fl=c.f;p.c=-1;p.y=FY(p.fl)}else p.x=c.x+Math.sign(p.x-c.x)*20}}
- else{cabs.forEach(c=>{if(c.f!==p.fl&&Math.abs(p.x-c.x)<16&&!p.jy&&!p.vy)p.x=c.x+(p.x<c.x?-1:1)*22});const air=p.jy||p.vy;let nx=Math.max(16,Math.min(W-16,p.x+(air?p.vx:dx)));
+ else{const air=p.jy||p.vy;let nx=Math.max(16,Math.min(W-16,p.x+(air?p.vx:dx)));
   
-  cabs.forEach(c=>{if(c.f!==p.fl&&Math.abs(nx-c.x)<22&&Math.abs(nx-c.x)<Math.abs(p.x-c.x))nx=p.x});
   obs.forEach(o=>{if(o.f!==p.fl||!o.t||o.open)return;const dd=Math.abs(nx-o.x);if(dd<10&&dd<Math.abs(p.x-o.x)&&(o.t||p.jy>-20))nx=p.x});
   if(air&&nx===p.x)p.vx=0;p.x=nx;p.y=FY(p.fl);
   if(!p.jy&&!p.vy){if(K.pu&&!K.hm&&!K.jl){const s=stairs.find(s=>s.f===p.fl&&Math.abs(p.x-(s.x-s.d*20))<14);if(s){p.st=s;p.sp=0;p.x=s.x-s.d*20;return}}
    if(K.pd&&!K.en&&!K.jr){const s=stairs.find(s=>s.f===p.fl-1&&Math.abs(p.x-(s.x+s.d*20))<14);if(s){p.st=s;p.sp=1;p.x=s.x+s.d*20;return}}}
   {const L=(K.pgu&&K.hm)||K.jl,R=(K.pgd&&K.en)||K.jr;if((L||R)&&!p.jy&&!p.vy){p.vy=-6.2;p.vx=L?-3.4:3.4;p.d=L?-1:1}}if(p.vy||p.jy){p.vy+=.45;p.jy+=p.vy;if(p.jy>=0){p.jy=0;p.vy=0;p.vx=0}}
   gifts.forEach(g=>{if(!g.done&&g.k&&g.f===p.fl&&Math.abs(g.x-p.x)<14&&p.jy>-30){g.done=1;const sv=10*ML();score+=sv;hud();say("Presente: +"+sv+" pontos!");window.push&&push(0)}});
-  cabs.forEach((c,i)=>{if(c.f===p.fl&&Math.abs(p.x-c.x)<12)p.c=i})}}
+  cabs.forEach((c,i)=>{if(c.f===p.fl&&Math.abs(p.x-c.x)<12)p.c=i;else if(p.c<0&&!p.jy&&!p.vy&&p.fl>0&&c.f!==p.fl&&Math.abs(p.x-c.x)<16)startFall(c)})}}
 
 const cx=$("cv").getContext("2d");
 function door(x,f,col,txt){cx.fillStyle=col;cx.fillRect(x-13,FY(f)-44,26,44);cx.fillStyle="#fff";cx.font="bold 11px system-ui";cx.textAlign="center";if(txt)cx.fillText(txt,x,FY(f)-28)}
@@ -235,10 +234,10 @@ function tomVoz(){tom=(tom+1)%3;$("vm").textContent="🧒 Tom: "+TOM[tom][0];fal
 function trocaVoz(){const vs=vozes();if(!vs.length)return;vi=(vi+1)%vs.length;$("vt").textContent="🎤 Voz "+(vi+1)+"/"+vs.length;falar("Olá! Eu sou o João Pedro.",1)}
 function voz(){vozOn=!vozOn;$("vz").textContent=vozOn?"🔈 Voz: ligada":"🔇 Voz: desligada";if(!vozOn)try{speechSynthesis.cancel()}catch(e){}}
 function hurt(o){lives--;p.inv=110;p.x=Math.max(16,Math.min(W-16,p.x+(p.x<o.x?-1:1)*18));hud();say(o.k?"Ai! O cacto espetou! -1 ❤":"Ai! Bateu no caixote! -1 ❤");falar("Cuidado!");window.push&&push(0);if(lives<=0)fim(0)}
-const NPH=6,CN=[0,6,7,8,9,9,9],ML=()=>({f:1,i:2,d:3}[lvl]),ZN=f=>f<3?1:f<6?2:3,THEMES=[{n:"azul",bg:"#12203a",wall:"#1d3a63",fl:"#8fb3e6",sh:"#0a1424"},{n:"verde",bg:"#0f2a1c",wall:"#1c4a33",fl:"#8fd1a6",sh:"#07160e"},{n:"roxa",bg:"#25133f",wall:"#3d2166",fl:"#c3a1f0",sh:"#120a20"},{n:"laranja",bg:"#3a1d0b",wall:"#6b3612",fl:"#f0b277",sh:"#1e0e04"},{n:"rosa",bg:"#3a1230",wall:"#661f55",fl:"#f0a1d8",sh:"#1e0a19"},{n:"turquesa",bg:"#0b2f33",wall:"#14565c",fl:"#8fe0e3",sh:"#061a1c"}];
+const NPH=7,CN=[0,6,7,8,9,9,9],ML=()=>({f:1,i:2,d:3}[lvl]),ZN=f=>f<3?1:f<6?2:3,THEMES=[{n:"azul",bg:"#12203a",wall:"#1d3a63",fl:"#8fb3e6",sh:"#0a1424"},{n:"verde",bg:"#0f2a1c",wall:"#1c4a33",fl:"#8fd1a6",sh:"#07160e"},{n:"roxa",bg:"#25133f",wall:"#3d2166",fl:"#c3a1f0",sh:"#120a20"},{n:"laranja",bg:"#3a1d0b",wall:"#6b3612",fl:"#f0b277",sh:"#1e0e04"},{n:"rosa",bg:"#3a1230",wall:"#661f55",fl:"#f0a1d8",sh:"#1e0a19"},{n:"turquesa",bg:"#0b2f33",wall:"#14565c",fl:"#8fe0e3",sh:"#061a1c"}];
 function startFall(c){p.fall=1;p.vf=0;p.fx=c.x;p.x=c.x;lives--;p.inv=140;hud();say("Você caiu no vão do elevador! -1 ❤");falar("Ai!");window.push&&push(0);if(lives<=0)fim(0)}
 function gift(g){
- const A=Q[grade][lvl],q=A[Math.random()*A.length|0],ok=Math.random()<.5,w=q[1].filter((_,i)=>i!=q[2]),o=ok?q[1][q[2]]:w[Math.random()*w.length|0],v=5*ZN(g.f)*ML(),t=q[0]+" Resposta: "+o+".";
+ const q=nextQ(),ok=Math.random()<.5,w=q[1].filter((_,i)=>i!=q[2]),o=ok?q[1][q[2]]:w[Math.random()*w.length|0],v=5*ZN(g.f)*ML(),t=q[0]+" Resposta: "+o+".";
  modal(`<div class="mu">🎁 Presente com pergunta · vale ${v} pontos · ${q[4]||""}</div><h2>Verdadeiro ou falso?</h2><p>${t}</p><button class="b s w" data-v="1">✅ Verdadeiro</button><button class="b s w" data-v="0">❌ Falso</button>`);
  falar("Verdadeiro ou falso? "+t);
  $("mb").querySelectorAll("button").forEach(b=>b.onclick=()=>{const r=(b.dataset.v=="1")==ok;g.done=1;if(r)score+=v;close();hud();say(r?"Acertou! Presente: +"+v+" pontos":"Errou! O presente se foi.");falar(r?"Acertou! Muito bem!":"Quase! Dessa vez não deu.");window.push&&push(0)})}
@@ -246,7 +245,41 @@ function moto(x,y,r){const c=cx;c.fillStyle="#222";[-16,16].forEach(k=>{c.beginP
  c.fillStyle="#d62828";c.fillRect(x-14,y-22,26,8);c.fillStyle="#555";c.fillRect(x-20,y-20,8,3);c.fillStyle="#ffd166";c.fillRect(x+12,y-24,5,4);
  c.strokeStyle="#aaa";c.lineWidth=2.5;c.beginPath();c.moveTo(x+12,y-22);c.lineTo(x+16,y-30);c.lineTo(x+22,y-30);c.stroke();
  if(r){c.fillStyle=SH[av];c.fillRect(x-8,y-42,12,18);c.strokeStyle=SH[av];c.lineWidth=4;c.beginPath();c.moveTo(x+2,y-38);c.lineTo(x+18,y-30);c.stroke();c.fillStyle="#f0b894";c.beginPath();c.arc(x+19,y-29,3,0,6.3);c.fill();c.font="22px serif";c.textAlign="center";c.fillText(AV[av],x,y-43)}}
-const nextQ=()=>{if(!qp||!qp.length)qp=shuf([...Array(Q[grade][lvl].length).keys()]);return qp.pop()};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.random()*a.length|0],f=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"."),rd=x=>Math.round(x*100)/100,d2=x=>rd(x).toFixed(2).replace(".",","),R=x=>"R$ "+d2(x),Ri=x=>"R$ "+f(x),Rm=x=>"R$ "+(Number.isInteger(x)?f(x):d2(x)),zf=x=>x<0?"−"+(-x):"+"+x,sup=n=>String(n).replace(/\d/g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]),NM=["Ana","Bruno","Carla","Davi","Elisa","Felipe","Gabi","Hugo","Isa","Lucas","Marina","Pedro"];
+const mk=(t,c,w,k,s,fm,ng)=>{fm=fm||f;const o=[c],sn=new Set([typeof c=="number"?fm(c):c]);w.forEach(x=>{if(typeof x=="number"&&(isNaN(x)||(!ng&&x<0)))return;const z=typeof x=="number"?fm(x):x;if(!sn.has(z)){sn.add(z);o.push(x)}});let i=1;while(o.length<3){const x=typeof c=="number"?c+(i%2?i:-i)*Math.max(1,Math.round(Math.abs(c)*.1)):c+" ("+i+")",z=typeof x=="number"?fm(x):x;if(!sn.has(z)&&!(typeof x=="number"&&!ng&&x<0)){sn.add(z);o.push(x)}i++}return[t,o.slice(0,3).map(x=>typeof x=="number"?fm(x):x),0,k,s]};
+const GN=[
+[4,()=>{const a=ri(150,980),b=ri(40,Math.min(a-20,600));return Math.random()<.5?mk(`${pk(NM)} tinha ${f(a)} figurinhas e ganhou ${f(b)}. Com quantas figurinhas ficou?`,a+b,[a+b+10,a+b-10,a-b],a>600?2:1,"EF04MA03"):mk(`Uma escola tinha ${f(a*2)} alunos e ${f(b)} se formaram. Quantos alunos continuam?`,a*2-b,[a*2+b,a*2-b+10,a*2-b-100],2,"EF04MA03")}],
+[4,()=>{const a=ri(3,9),b=ri(3,9);return Math.random()<.5?mk(`Sabendo que ${a} × ${b} = ${a*b}, quanto é ${a*b} ÷ ${b}?`,a,[b,a*b-b,a+b],1,"EF04MA04"):mk(`Se ${a*11} + ${b*7} = ${a*11+b*7}, então ${a*11+b*7} − ${b*7} é igual a:`,a*11,[b*7,a*11+b,a*11+1],2,"EF04MA04")}],
+[4,()=>{const a=ri(3,9),k=ri(2,9);return mk(`Para calcular ${a} × ${10+k}, podemos fazer ${a} × 10 + ${a} × ${k}. Qual é o resultado?`,a*(10+k),[a*10+k,a*10,a*(10+k)+a],2,"EF04MA05")}],
+[4,()=>{const a=ri(4,12),b=ri(5,12);return Math.random()<.5?mk(`Uma sala tem ${a} fileiras com ${b} carteiras cada. Quantas carteiras há na sala?`,a*b,[a+b,a*b+b,a*b-a],a*b<60?1:2,"EF04MA06"):mk(`Cada pacote tem ${b+6} lápis. Quantos lápis há em ${a+3} pacotes?`,(b+6)*(a+3),[(b+6)+(a+3),(b+6)*(a+3)-(a+3),(b+6)*(a+3)+10],3,"EF04MA06")}],
+[4,()=>{const d=ri(3,9),q=ri(6,30),c=pk([6,10,12]),m=ri(5,12);return Math.random()<.5?mk(`Dividindo ${d*q} balas igualmente entre ${d} crianças, cada uma recebe:`,q,[q+d,q-1,q+10],2,"EF04MA07"):mk(`Quantas caixas de ${c} ovos são necessárias para guardar ${c*m} ovos?`,m,[m+1,m-1,c],3,"EF04MA07")}],
+[4,()=>{const a=ri(12,60),b=a+ri(15,70),k=ri(3,9),p=ri(4,9);return Math.random()<.5?mk(`Qual número torna verdadeira a igualdade ■ + ${a} = ${b}?`,b-a,[b+a,b-a+10,b-a-1],2,"EF04MA15"):mk(`Qual valor de ■ torna verdadeiro ${k} × ■ = ${k*p}?`,p,[k*p-k,p+1,k],3,"EF04MA15")}],
+[4,()=>{const p=ri(12,89),n=p<50?50:100,d=pk([10,15,20,25]),t=ri(60,180);return Math.random()<.5?mk(`${pk(NM)} pagou uma compra de R$ ${p} com uma nota de R$ ${n}. Qual foi o troco?`,n-p,[n+p,n-p+10,n-p-5],2,"EF04MA25",Ri):mk(`Um tênis custava R$ ${t} e teve R$ ${d} de desconto. Quanto passou a custar?`,t-d,[t+d,t-d-10,t-2*d],3,"EF04MA25",Ri)}],
+[4,()=>{const a=ri(2,9),b=ri(1,a-1),az=Math.random()<.5,x=az?a:b,y=az?b:a;return mk(`Numa caixa há ${x} bolas azuis e ${y} bolas vermelhas. Ao sortear uma, é mais provável sair:`,x>y?"Azul":"Vermelha",[x>y?"Vermelha":"Azul","As duas têm a mesma chance"],1+(Math.abs(x-y)<3),"EF04MA26")}],
+[5,()=>{const v=[];while(v.length<3){const z=ri(1,19)*5;if(!v.includes(z))v.push(z)}const a=[...v].sort((x,y)=>x-y),m=x=>(x/100).toFixed(2).replace(".",",").replace(/0$/,"");return mk(`Qual é a ordem crescente correta dos números ${v.map(m).join("; ")}?`,a.map(m).join("; "),[[...a].reverse().map(m).join("; "),[a[1],a[0],a[2]].map(m).join("; "),[a[2],a[0],a[1]].map(m).join("; ")],2,"EF05MA02")}],
+[5,()=>{const a=ri(1,9),b=ri(1,9),c=ri(1,9);return mk(`O número ${a},${b}${c} decomposto é:`,`${a} + 0,${b} + 0,0${c}`,[`${a} + 0,${b}${c} + 0,0${c}`,`${a}0 + ${b} + ${c}`],3,"EF05MA02")}],
+[5,()=>{if(Math.random()<.5){const d=ri(4,12),n=ri(1,d-1);return mk(`Uma pizza foi dividida em ${d} partes iguais e ${pk(NM)} comeu ${n}. Que fração da pizza foi comida?`,`${n}/${d}`,[`${d}/${n}`,`${n}/${d+1}`,`${d-n}/${d+n}`],1,"EF05MA03")}const m=ri(5,9),a=m+ri(1,4);return mk(`A fração ${a}/${m} representa um valor:`,"maior que 1 inteiro",["menor que 1 inteiro","igual a 1 inteiro"],3,"EF05MA03")}],
+[5,()=>{if(Math.random()<.5){const a=rd(ri(8,40)+pk([.25,.5,.75])),b=rd(ri(2,9)+pk([.25,.5,.75])),r=rd(a+b);return mk(`${pk(NM)} comprou um caderno de ${R(a)} e uma caneta de ${R(b)}. Quanto gastou?`,r,[rd(r+1),rd(r-1),rd(r+.1)],2,"EF05MA07",R)}const A=rd(ri(4,9)+pk([.2,.5,.8])),B=rd(ri(1,3)+pk([.25,.75])),r=rd(A-B);return mk(`De uma fita de ${d2(A)} m foram cortados ${d2(B)} m. Quanto sobrou?`,r,[rd(r+.1),rd(r-.1),rd(A+B)],3,"EF05MA07",x=>d2(x)+" m")}],
+[5,()=>{if(Math.random()<.5){const p=ri(1,6)+pk([.5,.25,.75]),n=ri(3,9),r=rd(p*n);return mk(`Cada lápis custa ${R(p)}. Quanto custam ${n} lápis?`,r,[rd(r+p),rd(r-p),rd(r+1)],2,"EF05MA08",R)}const k=ri(3,6),q=rd(ri(2,9)+pk([.2,.5,.8])),T=rd(k*q);return mk(`Dividindo ${R(T)} igualmente entre ${k} pessoas, cada uma recebe:`,q,[rd(q+.5),rd(q-1),rd(T/(k+1))],3,"EF05MA08",R)}],
+[5,()=>{if(Math.random()<.5){const b=ri(3,9),q=ri(2,9),a=b*q;return mk(`Qual número torna verdadeira a sentença ${a} ÷ ■ = ${b}?`,q,[a-b,q+1,b],2,"EF05MA11")}const m=ri(2,6),s=ri(3,15),n=ri(3,12),r=m*n+s;return mk(`Pensei num número, multipliquei por ${m} e somei ${s}, obtendo ${r}. Qual era o número?`,n,[r-m-s,n+1,r/m|0],4,"EF05MA11")}],
+[5,()=>{if(Math.random()<.5){const a=ri(2,5),u=ri(2,6),k=ri(2,4);return mk(`Se ${a} pães custam R$ ${a*u},00, quanto custam ${a*k} pães?`,a*u*k,[a*u+k,a*u*k+a,a*u*(k+1)],3,"EF05MA12",x=>"R$ "+x+",00")}const y=ri(2,5)*6,x=ri(2,4);return mk(`Uma receita usa ${x} xícaras de farinha para ${y} bolinhos. Quantas xícaras são necessárias para ${y*3} bolinhos?`,x*3,[x+3,x*2,x*4],3,"EF05MA12")}],
+[5,()=>{const k=ri(3,9);if(Math.random()<.5)return mk(`${pk(NM)} e ${pk(["Léo","Rui","Bia"])} repartiram ${3*k} figurinhas, e a primeira ficou com o dobro da segunda. Quantas figurinhas a segunda recebeu?`,k,[2*k,Math.floor(3*k/2),k+1],4,"EF05MA13");const y=ri(5,15),d=pk([4,6,8,10]);return mk(`Dividir R$ ${2*y+d} entre Ana e Bia, com Ana recebendo R$ ${d} a mais que Bia. Quanto recebe Bia?`,y,[y+d,2*y,y-1],5,"EF05MA13",Ri)}],
+[5,()=>{const n=ri(1,6);if(Math.random()<.5)return mk(`Em um dado comum, qual é a chance de sair o número ${n}?`,"1 em 6",["1 em "+n,n+" em 6","1 em 3","1 em 2"],2,"EF05MA23");const g=ri(2,6),a=ri(3,8);return mk(`Uma urna tem ${g} bolas verdes e ${a} azuis. Qual a probabilidade de sortear uma bola verde?`,`${g}/${g+a}`,[`${g}/${a}`,`${a}/${g+a}`,`${g+1}/${g+a}`],4,"EF05MA23")}],
+[6,()=>{const b=pk([3,4,5,6,8]),a=ri(1,b-1);if(Math.random()<.5){const q=ri(2,12)*b;return mk(`Quanto é ${a}/${b} de ${q}?`,q/b*a,[q/b,q-a,q/b*a+b],2,"EF06MA09")}const t=b*ri(4,10);return mk(`Uma turma tem ${t} alunos e ${a}/${b} são meninas. Quantas meninas há?`,t/b*a,[t/b,t-t/b*a+1,t/b*a+b],3,"EF06MA09")}],
+[6,()=>{const p=pk([10,20,25,50]);if(Math.random()<.5){const T=ri(2,20)*20;return mk(`Quanto é ${p}% de ${T}?`,T*p/100,[T*p/10,T*p/100+p,T-T*p/100],2,"EF06MA13")}const P=ri(4,16)*10;return mk(`Uma camiseta de R$ ${P} está com ${p}% de desconto. Qual é o preço final?`,rd(P-P*p/100),[rd(P+P*p/100),P-p,rd(P*p/100)],3,"EF06MA13",Rm)}],
+[6,()=>{const c=Math.random();if(c<.4){const n=pk([2,4,5,10,20]);return mk(`Em um sorteio com ${n} bolas iguais numeradas de 1 a ${n}, qual é a probabilidade de sair a bola de número ${ri(1,n)}?`,`1/${n} ou ${100/n}%`,[`${n-1}/${n} ou ${100-100/n}%`,`1/${n*2} ou ${50/n}%`,`1/${n} ou ${100/n*2}%`],3,"EF06MA30")}if(c<.7)return mk("Ao lançar um dado comum, a probabilidade de sair um número par é:","1/2 ou 50%",["1/3 ou 33%","1/6 ou 17%","2/3 ou 67%"],2,"EF06MA30");return mk("Ao lançar um dado comum, a probabilidade de sair um número maior que 4 é:","1/3 ou 33%",["1/2 ou 50%","2/3 ou 67%","1/6 ou 17%"],3,"EF06MA30")}],
+[7,()=>{const T=ri(1,8)*100,p=pk([10,15,20,25,30]),up=Math.random()<.5,v=rd(T*(up?1+p/100:1-p/100));return up?mk(`Um produto de R$ ${T} teve aumento de ${p}%. Qual é o novo preço?`,v,[rd(T-T*p/100),T+p,rd(T*p/100)],3,"EF07MA02",Rm):mk(`Uma bicicleta custava R$ ${T} e foi vendida com ${p}% de desconto. Quanto custou?`,v,[rd(T+T*p/100),T-p,rd(T*p/100)],3,"EF07MA02",Rm)}],
+[7,()=>{const a=ri(2,15),b=ri(2,15),c=ri(0,2);if(c==0)return mk(`Quanto é (−${a}) + (+${b})?`,b-a,[-(a+b),a+b,a-b],2,"EF07MA04",zf,1);if(c==1){const t=ri(1,9),u=ri(2,15);return mk(`A temperatura era −${t} °C e subiu ${t+u} °C. Qual é a nova temperatura?`,u,[-(t+u),-u,t+u+t],3,"EF07MA04",x=>(x<0?"−"+(-x):x)+" °C",1)}return mk(`Quanto é (−${a}) × (−${b})?`,a*b,[-a*b,a+b,-(a+b)],3,"EF07MA04",zf,1)}],
+[8,()=>{if(Math.random()<.5){const n=ri(1,4);return mk(`Quanto é 2${sup("−"+n).replace("⁻","⁻")}?`.replace("2−","2⁻"),`1/${2**n}`,[`−${2**n}`,`−${2*n}`,`1/${2*n}`],4,"EF08MA01")}const d=ri(1,9),e=Math.random()<.5?`${d}`:`${d},${ri(1,9)}`,k=ri(3,6),num=Math.round(Number(e.replace(",","."))*10**k);return mk(`O número ${f(num)} em notação científica é:`,`${e} × 10${sup(k)}`,[`${e} × 10${sup(k-1)}`,`${e} × 10${sup(k+1)}`,`${e}0 × 10${sup(k-1)}`],4,"EF08MA01")}],
+[8,()=>{if(Math.random()<.5){const T=pk([100,150,200,250]),p=pk([10,20,25]),q=pk([10,20,50]);return mk(`Um preço de R$ ${T} teve desconto de ${p}% e depois aumento de ${q}%. Qual é o preço final?`,rd(T*(1-p/100)*(1+q/100)),[rd(T*(1+q/100-p/100)),rd(T*(1-p/100)),rd(T*(1+q/100))],4,"EF08MA04",Rm)}const N=ri(1,3)*20,x=pk([55,65,75,85,90]);return mk(`Numa prova de ${N} questões, ${pk(NM)} acertou ${x}%. Quantas questões acertou?`,N*x/100,[N-N*x/100,N*x/10,N*x/100+2],3,"EF08MA04")}],
+[8,()=>{if(Math.random()<.5){const a=ri(5,15),b=ri(1,a-2),S=a+b,d=a-b,h=Math.floor(S/2);return mk(`Dois números somam ${S} e a diferença entre eles é ${d}. Quais são?`,`${a} e ${b}`,[`${h} e ${S-h}`,`${a+1} e ${b-1}`,`${a-1} e ${b+1}`],4,"EF08MA08")}const c=ri(3,12),d=ri(2,8),T=2*c+d;return mk(`Um caderno e uma caneta custam juntos R$ ${T}. O caderno custa R$ ${d} a mais que a caneta. Quanto custa a caneta?`,c,[c+d,Math.floor(T/2),c+1],5,"EF08MA08",Ri)}],
+[8,()=>{const x=ri(3,15);if(Math.random()<.5)return mk(`Qual é a solução positiva da equação x² = ${x*x}?`,x,[Math.round(x*x/2),x*x,x+1],3,"EF08MA09");return mk(`A área de um quadrado é ${x*x} cm². Quanto mede o lado?`,x,[Math.round(x*x/2),x*2,x*x],3,"EF08MA09",v=>f(v)+" cm")}],
+[9,()=>{const k=ri(2,9);if(Math.random()<.5)return mk(`A forma fatorada de x² − ${k*k} é:`,`(x + ${k})(x − ${k})`,[`(x − ${k})²`,`(x − ${k*k})(x + 1)`,`(x + ${k})²`],4,"EF09MA09");const p=ri(1,5),q=p+ri(1,4);return mk(`As raízes da equação x² − ${p+q}x + ${p*q} = 0 são:`,`${p} e ${q}`,[`−${p} e −${q}`,`${p+q} e ${p*q}`,`${p} e ${q+1}`],5,"EF09MA09")}]];
+function nextQ(){
+ const gens=()=>GN.filter(x=>+x[0]<=+grade).flatMap(x=>[x[1],x[1],x[1]]).map(g=>({g}));
+ if(!qp){qp=shuf([...Q[grade].f.map(s=>({s})),...gens()]);QS=new Set()}
+ for(let t=0;t<80;t++){if(!qp.length)qp=shuf(gens());const it=qp.pop();let q=it.s;if(!q){for(let r=0;r<12;r++){q=it.g();if(!QS.has(q[0]))break}}if(!QS.has(q[0])){QS.add(q[0]);return q}}
+ const a=GN.filter(x=>+x[0]<=+grade);return pk(a)[1]()}
 function dano(){lives--;p.inv=100;hud();say("Você foi atingido! -1 ❤");falar("Ai!");window.push&&push(0);if(lives<=0)fim(0)}
 function spawnE(){const pf=Math.round((FY(0)-p.y)/85),c=decor.filter(d=>Math.abs(d.f-pf)<=3&&(d.f!=pf||Math.abs(d.x-p.x)>120)),a=c.length?c:decor,d=a[Math.random()*a.length|0];
  d.fl=40;ens.push({x:d.x,f:d.f,y:FY(d.f),st:null,sd:0,sp:0,d:Math.random()<.5?-1:1,w:0,mv:0,t:40+(Math.random()*80|0),goal:null,cd:60+(Math.random()*60|0),h:["🥷","🤖","👺","💀"][Math.random()*4|0]})}
@@ -275,12 +308,12 @@ const padSet=on=>{$("pad").style.display=on?"flex":"none"};padSet(!!(window.matc
 const SPW=640,SPH=360;let mode="bd",SX={ms:0,gl:1,ans:0,need:6},MSL=0,sph=1;
 function spStart(){
  mode="sp";const c=$("cv");c.width=SPW;c.height=SPH;c.style.width="min(100%,640px)";
- TH={n:["espaço","nebulosa","cinturão de asteroides"][ph-4]};lives=5;
+ TH={n:["espaço","nebulosa","cinturão de asteroides"][ph-4]};lives=Math.max(5,lives);PL=lives;
  if(ph==4)MSL=Math.min(30,Math.floor(score/50));
  SX={x:70,y:SPH/2,inv:90,cd:0,t:0,sp0:score,gl:1,ms:MSL,mq:0,ans:0,need:ph+2,ens:[],bul:[],eb:[],ob:[],gf:[],mi:[],boss:null,st:"play",nsp:0,ot:60,et:50,fx:[],
   stars:Array.from({length:70},()=>({x:Math.random()*SPW,y:Math.random()*SPH,z:Math.random()*2+.5}))};
  hud()}
-function phase(){if(ph>=4)spStart();else bdPhase()}
+function phase(){if(ph>=7)bgStart();else if(ph>=4)spStart();else bdPhase()}
 function hurtS(){const s=SX;if(s.inv>0||s.st=="done")return;lives--;s.inv=120;s.fx.push({x:s.x,y:s.y,t:20});hud();say("Atingido! -1 ❤");window.push&&push(0);if(lives<=0)fim(0)}
 function killE(e){const s=SX;s.fx.push({x:e.x,y:e.y,t:18});score+=(5+5*e.type)*ML();if(e.c)s.gf.push({x:e.x,y:e.y,q:nextQ(),t:0})}
 function startBoss(){const s=SX,hp=150+(ph-4)*70;s.st="boss";s.boss={x:SPW+140,y:SPH/2,hp,max:hp,t:0,cd:50};s.mq=ph==6?MSL:Math.ceil(MSL/(7-ph));s.ens=[];s.ob=[]}
@@ -335,10 +368,63 @@ function spDraw(){
  s.fx.forEach(f=>{c.font="24px serif";c.textAlign="center";c.fillText("💥",f.x,f.y+8)});
  if(!(s.inv>0&&(s.inv>>2)%2)){c.fillStyle="#7dd3fc";c.beginPath();c.moveTo(s.x+26,s.y);c.lineTo(s.x-14,s.y-13);c.lineTo(s.x-8,s.y);c.lineTo(s.x-14,s.y+13);c.closePath();c.fill();c.fillStyle="#38bdf8";c.fillRect(s.x-20,s.y-3,8,6);c.font="15px serif";c.textAlign="center";c.fillText(AV[av],s.x+2,s.y+5);if(s.t%6<3){c.fillStyle="#fb923c";c.beginPath();c.moveTo(s.x-14,s.y-4);c.lineTo(s.x-26,s.y);c.lineTo(s.x-14,s.y+4);c.fill()}}
  c.fillStyle="#fff";c.font="12px system-ui";c.textAlign="left";c.fillText("Presentes "+s.ans+"/"+s.need+"  ·  Tiro nível "+s.gl+" (+"+(20-((score-s.sp0)%20))+" pts)  ·  Mísseis "+s.ms,10,350)}
-function loop(){try{if(run){if(mode=="sp"){spUpd();spDraw();$("h2").textContent="⭐ "+score;$("h1").textContent="Fase "+ph+"/"+NPH+" ("+TH.n+") · Presentes "+SX.ans+"/"+SX.need}else{upd();draw();$("h2").textContent="⭐ "+score;$("h1").textContent="Fase "+ph+"/"+NPH+" ("+TH.n+") · "+(a=>a>0?"Andar "+(a+1):"Térreo")(Math.round((WH-30-p.y)/85))}}}catch(e){console.error(e)}requestAnimationFrame(loop)}loop();
+/* ===== Fase 7: Serpentes e Escadas ===== */
+const SN=[{from:46,to:35,c:"#f77f00"},{from:40,to:21,c:"#3a0ca3"},{from:29,to:11,c:"#4895ef"},{from:17,to:6,c:"#e5389b"}],
+LD=[{from:4,to:14,c:"#4cc9f0"},{from:8,to:26,c:"#f72585"},{from:13,to:34,c:"#fb8500"},{from:19,to:39,c:"#7209b7"},{from:24,to:43,c:"#2ec4b6"},{from:32,to:44,c:"#e63946"},{from:36,to:48,c:"#8ac926"}],
+QSQ=[7,16,23,30,41],SUR=[10,22,33,45],BX=62,BY=76,TW=56,TH_=64;let BG={rolls:0,pos:1,face:1};
+function sq(n){const i=n-1,r=Math.floor(i/10);let c=i%10;if(r%2)c=9-c;return{x:BX+c*TW+TW/2,y:BY+(4-r)*TH_+TH_/2}}
+function bgStart(){mode="bg";const c=$("cv");c.width=640;c.height=400;c.style.width="min(100%,640px)";TH={n:"serpentes e escadas"};lives=Math.max(5,lives);PL=lives;
+ const a=sq(1);BG={pos:1,st:"idle",rolls:0,face:1,res:1,rt:0,t:0,tx:a.x,ty:a.y,mv:null,steps:[],msg:"",mt:0,ship:null,fl:1};hud()}
+function bgMsg(t){BG.msg=t;BG.mt=260;say(t)}
+function bgRoll(){const g=BG;if(mode!="bg"||g.st!="idle"||$("modal").classList.contains("on"))return;g.st="roll";g.rt=34;g.res=ri(1,6);g.rolls++;hud()}
+function bgHop(){const g=BG;if(!g.steps.length){g.st="land";return bgLand()}const n=g.steps.shift(),a=sq(g.pos),b=sq(n);g.pos=n;g.mv={x0:a.x,y0:a.y,x1:b.x,y1:b.y,t:0,T:12,hop:1,cb:bgHop}}
+function bgSlide(to){const g=BG,a=sq(g.pos),b=sq(to);g.pos=to;g.st="slide";g.mv={x0:a.x,y0:a.y,x1:b.x,y1:b.y,t:0,T:42,hop:0,cb:()=>{g.st="idle"}}}
+function bgAsk(title,cb){const q=nextQ(),ix=shuf(q[1].map((_,i)=>i)),v=val({q});
+ modal(`<div class="mu">${title} · vale ${v} pontos · ${q[4]||""}</div><h2>${q[0]}</h2>`+ix.map(i=>`<button class="b s w" data-i="${i}">${q[1][i]}</button>`).join(""));
+ $("mb").querySelectorAll("button").forEach(b=>b.onclick=()=>{const ok=+b.dataset.i==q[2];if(ok)score+=v;
+  modal(`<h2>${ok?"✅ Acertou!":"❌ Errou!"}</h2><p>${ok?"+"+v+" pontos":"Resposta certa: <b>"+q[1][q[2]]+"</b>."}</p><button class="b" id="nx">Continuar</button>`);
+  $("nx").onclick=()=>{close();hud();window.push&&push(0);cb(ok)}})}
+function bgLand(){const g=BG,n=g.pos;if(n>=50)return bgFinish();
+ const sn=SN.find(s=>s.from==n),lb=LD.find(l=>l.from==n),lt=LD.find(l=>l.to==n);
+ if(sn)return bgAsk("🐍 Casa da serpente! Se errar, ela come seu avatar e você perde 1 ❤",ok=>{if(ok){bgMsg("Você escapou da serpente!");g.st="idle"}else{lives--;hud();bgMsg("A serpente comeu seu avatar! -1 ❤");if(lives<=0)return fim(0);bgSlide(sn.to)}});
+ if(lb)return bgAsk("🪜 Base da escada! Acerte para subir",ok=>{if(ok){bgMsg("Você subiu a escada!");bgSlide(lb.to)}else{bgMsg("Errou: continua embaixo.");g.st="idle"}});
+ if(lt)return bgAsk("🪜 Topo da escada! Se errar, você desce",ok=>{if(ok){bgMsg("Você ficou no topo!");g.st="idle"}else{bgMsg("Errou: desceu a escada.");bgSlide(lt.from)}});
+ if(QSQ.includes(n))return bgAsk("❓ Casa de pergunta! Se errar, volta de 2 a 4 casas",ok=>{if(ok){bgMsg("Boa! Continue.");g.st="idle"}else{const r=ri(2,4);bgMsg("Errou: volta "+r+" casas.");bgSlide(Math.max(1,n-r))}});
+ if(SUR.includes(n)){const fw=Math.random()<.5,k=ri(2,4);if(fw){bgMsg("✨ Casa surpresa! Avance "+k+" casas!");bgSlide(Math.min(49,n+k))}else{bgMsg("✨ Casa surpresa! Volte "+k+" casas!");bgSlide(Math.max(1,n-k))}return}
+ g.st="idle"}
+function bgFinish(){const g=BG;g.st="finish";g.ship={x:720,y:36,s:0};score+=50*ML();hud();bgMsg("🏆 Fim do tabuleiro! A nave está chegando...")}
+function bgUpd(){
+ if($("modal").classList.contains("on"))return;
+ const g=BG;g.t++;if(g.mt>0)g.mt--;
+ if(g.ship){const s=g.ship;
+  if(s.s==0){s.x-=4;if(s.x<=590){s.x=590;s.s=1;g.mv={x0:g.tx,y0:g.ty,x1:s.x,y1:s.y+6,t:0,T:34,hop:1,cb:()=>{s.s=2;bgMsg("Embarcou! A nave segue para a Fase 8...")}}}}
+  else if(s.s==2){s.x+=3.5;s.y-=1.2;g.tx=s.x;g.ty=s.y+6;if(s.x>760){s.s=3;g.st="done";fimFase()}}}
+ if(g.mv){const m=g.mv;m.t++;const k=Math.min(1,m.t/m.T);g.tx=m.x0+(m.x1-m.x0)*k;g.ty=m.y0+(m.y1-m.y0)*k-(m.hop?Math.sin(k*Math.PI)*14:0);if(k>=1){g.mv=null;m.cb()}return}
+ if(g.st=="idle"){if(!K.fire)g.fl=0;else if(!g.fl){g.fl=1;bgRoll()}return}
+ if(g.st=="roll"){g.rt--;if(g.rt>0){if(g.rt%3==0)g.face=ri(1,6)}else{g.face=g.res;g.st="move";const t=Math.min(50,g.pos+g.res);g.steps=[];for(let n=g.pos+1;n<=t;n++)g.steps.push(n);bgHop()}}}
+function dado(x,y,n){const c=cx;c.fillStyle="#fff";c.strokeStyle="#2f8f46";c.lineWidth=3;c.beginPath();c.rect(x,y,52,52);c.fill();c.stroke();c.fillStyle="#222";[[],[[1,1]],[[0,0],[2,2]],[[0,0],[1,1],[2,2]],[[0,0],[2,0],[0,2],[2,2]],[[0,0],[2,0],[1,1],[0,2],[2,2]],[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]][n].forEach(q=>{c.beginPath();c.arc(x+12+q[0]*14,y+12+q[1]*14,4.2,0,6.3);c.fill()})}
+function bgDraw(){const g=BG,c=cx;
+ c.fillStyle="#eaf6d8";c.fillRect(0,0,640,400);
+ c.strokeStyle="#6fbf3b";c.lineWidth=50;c.lineJoin="round";c.lineCap="round";c.beginPath();for(let n=1;n<=50;n++){const p=sq(n);n==1?c.moveTo(p.x,p.y):c.lineTo(p.x,p.y)}c.stroke();
+ c.fillStyle="#7bc74d";c.beginPath();c.arc(30,366,26,0,6.3);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(20,356,7,0,6.3);c.arc(38,356,7,0,6.3);c.fill();c.fillStyle="#222";c.beginPath();c.arc(21,357,3,0,6.3);c.arc(37,357,3,0,6.3);c.fill();c.strokeStyle="#e63946";c.lineWidth=3;c.beginPath();c.moveTo(30,390);c.lineTo(34,398);c.stroke();
+ for(let n=1;n<=50;n++){const p=sq(n);let col="#cdeb7a",dk=0;
+  if(SN.some(s=>s.from==n)){col="#d9382f";dk=1}else if(LD.some(l=>l.from==n||l.to==n)){col="#2f8f46";dk=1}else if(QSQ.includes(n))col="#ffb703";else if(SUR.includes(n)){col="#9b5de5";dk=1}else if(n==1||n==50)col="#ffd166";
+  c.fillStyle=col;c.fillRect(p.x-TW/2+3,p.y-TH_/2+6,TW-6,TH_-12);c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(p.x-TW/2+3,p.y-TH_/2+6,TW-6,TH_-12);
+  c.fillStyle=dk?"#fff":"#46621a";c.font="bold 12px system-ui";c.textAlign="left";c.fillText(n,p.x-TW/2+8,p.y-TH_/2+20);
+  c.textAlign="right";c.font="bold 16px system-ui";if(QSQ.includes(n))c.fillText("?",p.x+TW/2-8,p.y+20);if(SUR.includes(n))c.fillText("★",p.x+TW/2-8,p.y+20)}
+ LD.forEach(l=>{const a=sq(l.from),b=sq(l.to),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),nx=-dy/L*7,ny=dx/L*7;c.strokeStyle=l.c;c.lineWidth=4;c.beginPath();c.moveTo(a.x+nx,a.y+ny);c.lineTo(b.x+nx,b.y+ny);c.moveTo(a.x-nx,a.y-ny);c.lineTo(b.x-nx,b.y-ny);c.stroke();c.lineWidth=3;c.beginPath();const k=Math.max(3,Math.floor(L/16));for(let i=1;i<k;i++){const t=i/k;c.moveTo(a.x+dx*t+nx,a.y+dy*t+ny);c.lineTo(a.x+dx*t-nx,a.y+dy*t-ny)}c.stroke()});
+ SN.forEach(s=>{const h=sq(s.from),t=sq(s.to),dx=t.x-h.x,dy=t.y-h.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;c.strokeStyle=s.c;c.lineWidth=8;c.lineCap="round";c.beginPath();for(let i=0;i<=40;i++){const u=i/40,w=Math.sin(u*Math.PI*4)*10,x=h.x+dx*u+nx*w,y=h.y+dy*u+ny*w;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.fillStyle=s.c;c.beginPath();c.arc(h.x,h.y,10,0,6.3);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(h.x-4,h.y-3,3,0,6.3);c.arc(h.x+4,h.y-3,3,0,6.3);c.fill();c.fillStyle="#000";c.beginPath();c.arc(h.x-4,h.y-3,1.3,0,6.3);c.arc(h.x+4,h.y-3,1.3,0,6.3);c.fill()});
+ const e=sq(50);c.font="26px serif";c.textAlign="center";c.fillText("🏆",e.x,e.y+10);
+ if(g.ship){const s=g.ship;c.fillStyle="#7dd3fc";c.beginPath();c.moveTo(s.x+26,s.y);c.lineTo(s.x-16,s.y-14);c.lineTo(s.x-10,s.y);c.lineTo(s.x-16,s.y+14);c.closePath();c.fill();c.fillStyle="#fb923c";c.beginPath();c.moveTo(s.x-16,s.y-4);c.lineTo(s.x-30-(g.t%6),s.y);c.lineTo(s.x-16,s.y+4);c.fill()}
+ c.fillStyle="#fff";c.strokeStyle=SH[av];c.lineWidth=3;c.beginPath();c.arc(g.tx,g.ty+4,15,0,6.3);c.fill();c.stroke();c.font="20px serif";c.textAlign="center";c.fillStyle="#000";c.fillText(AV[av],g.tx,g.ty+11);
+ dado(404,10,g.face);c.fillStyle="#1f5f1f";c.font="bold 14px system-ui";c.textAlign="left";
+ c.fillText(g.mt>0?g.msg:g.st=="idle"?"🎲 Espaço, Enter ou toque para jogar o dado":"",12,28);c.font="12px system-ui";c.fillText("Casa "+g.pos+" · Jogadas "+g.rolls,12,50);
+ if(g.st=="idle"&&g.t%40<25){c.fillStyle="#d62828";c.font="bold 20px system-ui";c.fillText("◀",462,44)}}
+$("cv").addEventListener("pointerdown",()=>{if(mode=="bg")bgRoll()});
+function loop(){try{if(run){if(mode=="bg"){bgUpd();bgDraw();$("h2").textContent="⭐ "+score;$("h1").textContent="Fase "+ph+"/"+NPH+" (serpentes e escadas) · Casa "+BG.pos}else if(mode=="sp"){spUpd();spDraw();$("h2").textContent="⭐ "+score;$("h1").textContent="Fase "+ph+"/"+NPH+" ("+TH.n+") · Presentes "+SX.ans+"/"+SX.need}else{upd();draw();$("h2").textContent="⭐ "+score;$("h1").textContent="Fase "+ph+"/"+NPH+" ("+TH.n+") · "+(a=>a>0?"Andar "+(a+1):"Térreo")(Math.round((WH-30-p.y)/85))}}}catch(e){console.error(e)}requestAnimationFrame(loop)}loop();
 
 /* ===== Online (Appwrite): placar da sala e partida ao vivo ===== */
-let sala="",myId=null,board={},ws=null;
+let sala="GERAL",myId=null,board={},ws=null;
 const TB=AW.api!="collections";
 const ON=()=>!!(AW.project&&AW.db&&AW.col&&navigator.onLine);
 const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -348,11 +434,11 @@ async function api(path,method,body){
  const r=await fetch(`${AW.endpoint}${TB?`/tablesdb/${AW.db}/tables/${AW.col}/rows`:`/databases/${AW.db}/collections/${AW.col}/documents`}${path}`,{method,headers:h,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
  if(!r.ok)throw new Error(r.status);return r.json()}
 const create=d=>api("","POST",TB?{rowId:"unique()",data:d}:{documentId:"unique()",data:d});
-function conn(){$("st").textContent=!AW.project?"⚪ Modo offline (servidor não configurado)":navigator.onLine?"🟢 Online: digite um código de sala para ver o placar ao vivo":"⚪ Sem internet: jogue normalmente; o resultado é enviado depois"}
+function conn(){$("st").textContent=!AW.project?"⚪ Modo offline (servidor não configurado)":navigator.onLine?"🟢 Online: placar geral ao vivo":"⚪ Sem internet: jogue normalmente; o resultado é enviado depois"}
 function pend(d){try{const a=JSON.parse(localStorage.getItem("et_pend")||"[]");a.push(d);localStorage.setItem("et_pend",JSON.stringify(a))}catch(e){}}
 async function flush(){if(!ON())return;let a=[];try{a=JSON.parse(localStorage.getItem("et_pend")||"[]")}catch(e){}if(!a.length)return;const rest=[];for(const d of a){try{await create(d)}catch(e){rest.push(d)}}try{localStorage.setItem("et_pend",JSON.stringify(rest))}catch(e){}}
 function stopW(){const w=ws;ws=null;if(w)try{w.close()}catch(e){}}
-function paint(){const h=Object.values(board).sort((a,b)=>b.pontos-a.pontos).slice(0,8).map((d,i)=>`<div class="rk${d.$id==myId?" me":""}"><span>${i+1}º ${E(d.avatar)} ${E(d.nome)} <small>${E(d.ano)}º ${({f:"F",i:"I",d:"D"})[d.nivel]||"?"} · fase ${+d.fase|0}</small></span><b>${+d.pontos|0}${d.fim?" ✔":""}</b></div>`).join("");["lv","lb"].forEach(id=>{$(id).innerHTML=h})}
+function paint(){const h=Object.values(board).sort((a,b)=>b.pontos-a.pontos).slice(0,8).map((d,i)=>`<div class="rk${d.$id==myId?" me":""}"><span>${i+1}º ${E(d.avatar)} ${E(d.nome)} <small>${E(d.ano)}º ${({f:"F",i:"I",d:"D"})[d.nivel]||"?"} · fase ${+d.fase|0}</small></span><b>${+d.pontos|0}${d.fim?" ✔":""}</b></div>`).join("");["lv","lb","lm"].forEach(id=>{$(id).innerHTML=h})}
 async function load(){if(!sala||!ON())return;try{
  const q=o=>encodeURIComponent(JSON.stringify(o));
  const r=await api("?queries%5B0%5D="+q({method:"equal",attribute:"sala",values:[sala]})+"&queries%5B1%5D="+q({method:"limit",values:[100]}),"GET");
@@ -365,8 +451,8 @@ function watch(){stopW();if(!sala||!ON()||!window.WebSocket)return;
  w.onclose=()=>{if(ws===w)setTimeout(()=>{if(ws===w)watch()},4000)};
  load()}
 async function onStart(){
- stopW();sala=($("sa").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);board={};myId=null;
- $("lvw").style.display=sala&&AW.project?"":"none";$("lh").textContent="🟢 Sala "+sala+" ao vivo";$("lv").innerHTML="";
+ myId=null;
+ $("lvw").style.display=sala&&AW.project?"":"none";$("lh").textContent="🏆 Placar geral ao vivo";
  if(!sala||!ON())return;
  try{const d=await create(me());myId=d.$id;board[myId]=d}catch(e){}
  paint();watch()}
@@ -376,7 +462,7 @@ async function push(fim){
  if(!myId&&!fim)return;
  try{if(myId)await api("/"+myId,"PATCH",{data:{pontos:d.pontos,fase:d.fase,fim:d.fim}});else{const r=await create(d);myId=r.$id}}catch(e){if(fim)pend(d)}}
 addEventListener("online",()=>{conn();flush();if(sala&&!ws)watch()});addEventListener("offline",conn);
-conn();flush();
+conn();flush();if(AW.project){$("lmw").style.display="";if(ON())watch()}
 
 /* Controles */
 const hold=(id,k)=>{const e=$(id),s=v=>ev=>{ev.preventDefault();[].concat(k).forEach(x=>K[x]=v)};e.onpointerdown=s(1);e.onpointerup=e.onpointerleave=e.onpointercancel=s(0)};
